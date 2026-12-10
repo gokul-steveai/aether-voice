@@ -24,5 +24,7 @@ def configure_logging(level: str = "INFO") -> None:
         root.addHandler(handler)
     else:
         for existing_handler in root.handlers:
-            if not any(isinstance(f, RequestIdFilter) for f in existing_handler.filters):
+            if not any(
+                isinstance(f, RequestIdFilter) for f in existing_handler.filters
+            ):
                 existing_handler.addFilter(RequestIdFilter())

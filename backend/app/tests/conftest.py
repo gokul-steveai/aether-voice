@@ -16,10 +16,10 @@ os.environ["UPLOAD_DIR"] = str(Path(TEST_TMP_DIR) / "uploads")
 os.environ["DATABASE_URL"] = f"sqlite+aiosqlite:///{Path(TEST_TMP_DIR) / 'test.db'}"
 os.environ["CHROMA_PERSIST_DIR"] = str(Path(TEST_TMP_DIR) / "chroma")
 
+from app.core.dependencies import get_rag_service
 from app.core.rate_limit import chat_rate_limiter
 from app.core.security import create_access_token
 from app.main import app
-from app.services.rag_service import get_rag_service
 
 
 class FakeRAGService:
@@ -88,5 +88,7 @@ def admin_headers() -> dict[str, str]:
 
 @pytest.fixture
 def guest_headers() -> dict[str, str]:
-    token = create_access_token(sub="widget_guest", role="guest", scope="https://site.test")
+    token = create_access_token(
+        sub="widget_guest", role="guest", scope="https://site.test"
+    )
     return {"Authorization": f"Bearer {token}"}

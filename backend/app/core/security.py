@@ -60,9 +60,7 @@ def create_access_token(
     }
     if scope is not None:
         payload_dict["scope"] = scope
-    payload = _b64url_encode(
-        json.dumps(payload_dict, separators=(",", ":")).encode()
-    )
+    payload = _b64url_encode(json.dumps(payload_dict, separators=(",", ":")).encode())
     signing_input = f"{header}.{payload}".encode("ascii")
     sig = hmac.new(
         settings.JWT_SECRET_KEY.encode("utf-8"), signing_input, hashlib.sha256

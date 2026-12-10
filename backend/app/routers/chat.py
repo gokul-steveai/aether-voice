@@ -1,7 +1,6 @@
 from fastapi import APIRouter, Depends, Query
-from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.database import get_session
+from app.core.dependencies import get_chat_repository, get_chat_service
 from app.core.exceptions import NotFoundAppError
 from app.core.rate_limit import rate_limit_chat
 from app.core.security import Principal, get_optional_principal
@@ -15,14 +14,6 @@ from app.schemas.chat import (
 from app.services.chat_service import ChatService
 
 router = APIRouter(prefix="/api/chat", tags=["Chat"])
-
-
-def get_chat_repository(db: AsyncSession = Depends(get_session)) -> ChatRepository:
-    return ChatRepository(db)
-
-
-def get_chat_service(repo: ChatRepository = Depends(get_chat_repository)) -> ChatService:
-    return ChatService(repo)
 
 
 @router.post(

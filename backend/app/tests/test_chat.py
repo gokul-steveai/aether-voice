@@ -76,5 +76,9 @@ def test_chat_returns_url_citations_from_tool_artifacts(client, monkeypatch):
     assert resp.status_code == 200
     data = resp.json()
     assert data["citations"] == [
-        {"source": "https://example.com", "url": "https://example.com", "title": "Example"}
+        {
+            "source": "https://example.com",
+            "url": "https://example.com",
+            "title": "Example",
+        }
     ]

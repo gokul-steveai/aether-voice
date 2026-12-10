@@ -9,7 +9,7 @@ from app.core.database import engine, init_db
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import configure_logging
 from app.core.middleware import RequestContextMiddleware
-from app.routers import auth, chat, health, rag
+from app.routers import auth, chat, health, rag, speech, websocket
 
 
 @contextlib.asynccontextmanager
@@ -40,6 +40,8 @@ def create_app() -> FastAPI:
     application.include_router(auth.router)
     application.include_router(rag.router)
     application.include_router(chat.router)
+    application.include_router(speech.router)
+    application.include_router(websocket.router)
 
     return application
 
