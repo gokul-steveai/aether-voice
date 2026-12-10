@@ -3,13 +3,17 @@ from pathlib import Path
 from typing import Protocol
 
 import chromadb
+from fastapi import UploadFile
 from langchain_chroma import Chroma
 from langchain_core.documents import Document as LangChainDocument
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 from app.core.config import settings
+from app.core.exceptions import ValidationAppError
+from app.schemas.rag import RAGResult, UploadResponse
 from app.services.document_parser import DocumentParser
+from app.services.storage import save_upload_file
 from app.services.url_loader import fetch_url_document
 
 
@@ -19,9 +23,6 @@ class RAGServiceProtocol(Protocol):
     async def similarity_search(
         self, query: str, k: int = 4
     ) -> list[LangChainDocument]: ...
-
-
-_rag_service: "ChromaRAGService | None" = None
 
 
 class ChromaRAGService:
@@ -84,8 +85,30 @@ class ChromaRAGService:
         )
 
 
-def get_rag_service() -> RAGServiceProtocol:
-    global _rag_service
-    if _rag_service is None:
-        _rag_service = ChromaRAGService()
-    return _rag_service
+async def ingest_uploaded_file(
+    file: UploadFile, rag: RAGServiceProtocol
+) -> UploadResponse:
+    safe_filename, file_path = await save_upload_file(file)
+    try:
+        num_chunks = await rag.ingest_file(str(file_path))
+        return UploadResponse(
+            filename=safe_filename, status="indexed", chunks=num_chunks
+        )
+    except ValueError as err:
+        file_path.unlink(missing_ok=True)
+        raise ValidationAppError(str(err)) from err
+    except Exception:
+        file_path.unlink(missing_ok=True)
+        raise
+
+
+async def search_knowledge_base(
+    query: str, k: int, rag: RAGServiceProtocol
+) -> list[RAGResult]:
+    try:
+        results = await rag.similarity_search(query, k)
+    except ValueError as err:
+        raise ValidationAppError(str(err)) from err
+    return [
+        RAGResult(content=doc.page_content, metadata=doc.metadata) for doc in results
+    ]

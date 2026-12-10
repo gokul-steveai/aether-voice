@@ -1,34 +1,36 @@
-import { Check, Copy, Volume2 } from 'lucide-react'
-import { motion } from 'motion/react'
-import { useState } from 'react'
-import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
-import { useChatStore } from '@/store/chatStore'
-import type { ChatMessageItem } from '@/types/api'
-import { CitationList } from './CitationList'
-import { MarkdownContent } from './MarkdownContent'
+import { Check, Copy, Volume2 } from 'lucide-react';
+import { motion } from 'motion/react';
+import { useState } from 'react';
+
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { useChatStore } from '@/store/chatStore';
+import type { ChatMessageItem } from '@/types/api';
+
+import { CitationList } from './CitationList';
+import { MarkdownContent } from './MarkdownContent';
 
 function formatTime(iso: string): string {
   try {
     return new Date(iso).toLocaleTimeString([], {
       hour: '2-digit',
       minute: '2-digit',
-    })
+    });
   } catch {
-    return ''
+    return '';
   }
 }
 
 export function MessageBubble({ message }: { message: ChatMessageItem }) {
-  const speakMessage = useChatStore((s) => s.speakMessage)
-  const [copied, setCopied] = useState(false)
-  const isUser = message.role === 'user'
+  const speakMessage = useChatStore(s => s.speakMessage);
+  const [copied, setCopied] = useState(false);
+  const isUser = message.role === 'user';
 
   const handleCopy = () => {
-    void navigator.clipboard?.writeText(message.content)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 1500)
-  }
+    void navigator.clipboard?.writeText(message.content);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
 
   return (
     <motion.div
@@ -37,7 +39,7 @@ export function MessageBubble({ message }: { message: ChatMessageItem }) {
       transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
       className={cn(
         'group mb-5 flex w-full min-w-0 flex-col',
-        isUser ? 'items-end' : 'items-start',
+        isUser ? 'items-end' : 'items-start'
       )}
     >
       <div
@@ -45,7 +47,7 @@ export function MessageBubble({ message }: { message: ChatMessageItem }) {
           'min-w-0 max-w-[min(72ch,90%)] rounded-2xl px-4 py-3 text-[14.5px] leading-relaxed break-words',
           isUser
             ? 'rounded-br-sm bg-indigo-600 text-white shadow-lg shadow-indigo-500/25'
-            : 'rounded-bl-sm border border-border bg-card text-card-foreground shadow-md backdrop-blur-md',
+            : 'rounded-bl-sm border border-border bg-card text-card-foreground shadow-md backdrop-blur-md'
         )}
       >
         {isUser ? (
@@ -87,5 +89,5 @@ export function MessageBubble({ message }: { message: ChatMessageItem }) {
         )}
       </div>
     </motion.div>
-  )
+  );
 }

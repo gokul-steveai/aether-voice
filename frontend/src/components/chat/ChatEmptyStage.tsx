@@ -1,9 +1,10 @@
-import { Link2, Sparkles } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
-import { Card } from '@/components/ui/card'
-import { VoiceOrb } from '@/components/voice/VoiceOrb'
-import { cn } from '@/lib/utils'
-import type { VoiceState } from '@/types/api'
+import { Link2, Sparkles } from 'lucide-react';
+
+import { Badge } from '@/components/ui/badge';
+import { Card } from '@/components/ui/card';
+import { VoiceOrb } from '@/components/voice/VoiceOrb';
+import { cn } from '@/lib/utils';
+import type { VoiceState } from '@/types/api';
 
 const LAUNCHPAD_CARDS = [
   {
@@ -21,14 +22,14 @@ const LAUNCHPAD_CARDS = [
     prompt: 'Calculate (125 * 8) / 4 and tell me the current UTC time',
     icon: 'sparkles' as const,
   },
-]
+];
 
 interface ChatEmptyStageProps {
-  compact?: boolean
-  voiceState: VoiceState
-  audioLevel: number
-  onSelectPrompt: (prompt: string) => void
-  onOpenVoiceMode?: () => void
+  compact?: boolean;
+  voiceState: VoiceState;
+  audioLevel: number;
+  onSelectPrompt: (prompt: string) => void;
+  onOpenVoiceMode?: () => void;
 }
 
 export function ChatEmptyStage({
@@ -42,7 +43,7 @@ export function ChatEmptyStage({
     <div
       className={cn(
         'm-auto flex w-full max-w-[660px] flex-col items-center text-center',
-        compact ? 'px-1 py-2' : 'px-2 py-5',
+        compact ? 'px-1 py-2' : 'px-2 py-5'
       )}
     >
       <button
@@ -54,7 +55,7 @@ export function ChatEmptyStage({
           'mb-2.5 inline-flex items-center justify-center rounded-full transition duration-200',
           onOpenVoiceMode
             ? 'cursor-pointer hover:scale-105 focus-visible:outline-2 focus-visible:outline-ring'
-            : 'cursor-default',
+            : 'cursor-default'
         )}
       >
         <VoiceOrb
@@ -74,7 +75,7 @@ export function ChatEmptyStage({
       <h2
         className={cn(
           'm-0 mb-2 font-bold tracking-tight',
-          compact ? 'text-lg' : 'text-[26px]',
+          compact ? 'text-lg' : 'text-[26px]'
         )}
       >
         Aether Voice Assistant
@@ -82,7 +83,7 @@ export function ChatEmptyStage({
       <p
         className={cn(
           'm-0 max-w-[480px] leading-relaxed text-muted-foreground',
-          compact ? 'mb-4 text-[13px]' : 'mb-6 text-[14.5px]',
+          compact ? 'mb-4 text-[13px]' : 'mb-6 text-[14.5px]'
         )}
       >
         Ask anything across your documents and web sources—grounded answers with
@@ -90,7 +91,7 @@ export function ChatEmptyStage({
       </p>
 
       <div className="grid w-full grid-cols-1 gap-2.5 sm:grid-cols-3">
-        {LAUNCHPAD_CARDS.map((card) => (
+        {LAUNCHPAD_CARDS.map(card => (
           <button
             key={card.label}
             type="button"
@@ -114,5 +115,5 @@ export function ChatEmptyStage({
         ))}
       </div>
     </div>
-  )
+  );
 }

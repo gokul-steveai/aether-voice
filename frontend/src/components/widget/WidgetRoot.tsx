@@ -1,69 +1,70 @@
-import { Volume2, VolumeX, X } from 'lucide-react'
-import { AnimatePresence, MotionConfig, motion } from 'motion/react'
-import { useEffect, useState } from 'react'
-import appIcon from '@/assets/app-icon.png'
-import { ChatView } from '@/components/chat/ChatView'
-import { InputComposer } from '@/components/chat/InputComposer'
-import { Button } from '@/components/ui/button'
-import { VoiceOrb } from '@/components/voice/VoiceOrb'
-import { cn } from '@/lib/utils'
-import { useAuthStore } from '@/store/authStore'
-import { useChatStore } from '@/store/chatStore'
-import type { ThemeMode } from '@/types/api'
+import { Volume2, VolumeX, X } from 'lucide-react';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
+import { useEffect, useState } from 'react';
+
+import appIcon from '@/assets/app-icon.png';
+import { ChatView } from '@/components/chat/ChatView';
+import { InputComposer } from '@/components/chat/InputComposer';
+import { Button } from '@/components/ui/button';
+import { VoiceOrb } from '@/components/voice/VoiceOrb';
+import { cn } from '@/lib/utils';
+import { useAuthStore } from '@/store/authStore';
+import { useChatStore } from '@/store/chatStore';
+import type { ThemeMode } from '@/types/api';
 
 export interface WidgetConfig {
-  apiBaseUrl: string
-  siteKey: string
-  theme: ThemeMode
-  position: 'bottom-right' | 'bottom-left'
-  title: string
+  apiBaseUrl: string;
+  siteKey: string;
+  theme: ThemeMode;
+  position: 'bottom-right' | 'bottom-left';
+  title: string;
 }
 
 export function WidgetRoot({ config }: { config: WidgetConfig }) {
-  const configure = useAuthStore((s) => s.configure)
-  const initWidgetSession = useAuthStore((s) => s.initWidgetSession)
-  const voiceState = useChatStore((s) => s.voiceState)
-  const audioLevel = useChatStore((s) => s.audioLevel)
-  const autoSpeak = useChatStore((s) => s.autoSpeak)
-  const setAutoSpeak = useChatStore((s) => s.setAutoSpeak)
+  const configure = useAuthStore(s => s.configure);
+  const initWidgetSession = useAuthStore(s => s.initWidgetSession);
+  const voiceState = useChatStore(s => s.voiceState);
+  const audioLevel = useChatStore(s => s.audioLevel);
+  const autoSpeak = useChatStore(s => s.autoSpeak);
+  const setAutoSpeak = useChatStore(s => s.setAutoSpeak);
 
-  const [isOpen, setIsOpen] = useState(false)
-  const [theme, setTheme] = useState<ThemeMode>(config.theme)
+  const [isOpen, setIsOpen] = useState(false);
+  const [theme, setTheme] = useState<ThemeMode>(config.theme);
 
   useEffect(() => {
-    configure({ apiBaseUrl: config.apiBaseUrl, persistToken: false })
+    configure({ apiBaseUrl: config.apiBaseUrl, persistToken: false });
     void initWidgetSession(config.siteKey).catch(() => {
       // Anonymous rate-limited fallback if site-key handshake fails
-    })
-  }, [config.apiBaseUrl, config.siteKey, configure, initWidgetSession])
+    });
+  }, [config.apiBaseUrl, config.siteKey, configure, initWidgetSession]);
 
   useEffect(() => {
-    const onOpen = () => setIsOpen(true)
-    const onClose = () => setIsOpen(false)
-    const onToggle = () => setIsOpen((prev) => !prev)
+    const onOpen = () => setIsOpen(true);
+    const onClose = () => setIsOpen(false);
+    const onToggle = () => setIsOpen(prev => !prev);
     const onTheme = (e: Event) => {
-      const detail = (e as CustomEvent<ThemeMode>).detail
-      if (detail === 'dark' || detail === 'light') setTheme(detail)
-    }
+      const detail = (e as CustomEvent<ThemeMode>).detail;
+      if (detail === 'dark' || detail === 'light') setTheme(detail);
+    };
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) setIsOpen(false)
-    }
+      if (e.key === 'Escape' && isOpen) setIsOpen(false);
+    };
 
-    window.addEventListener('voice-agent-widget:open', onOpen)
-    window.addEventListener('voice-agent-widget:close', onClose)
-    window.addEventListener('voice-agent-widget:toggle', onToggle)
-    window.addEventListener('voice-agent-widget:theme', onTheme)
-    window.addEventListener('keydown', onKeyDown)
+    window.addEventListener('voice-agent-widget:open', onOpen);
+    window.addEventListener('voice-agent-widget:close', onClose);
+    window.addEventListener('voice-agent-widget:toggle', onToggle);
+    window.addEventListener('voice-agent-widget:theme', onTheme);
+    window.addEventListener('keydown', onKeyDown);
     return () => {
-      window.removeEventListener('voice-agent-widget:open', onOpen)
-      window.removeEventListener('voice-agent-widget:close', onClose)
-      window.removeEventListener('voice-agent-widget:toggle', onToggle)
-      window.removeEventListener('voice-agent-widget:theme', onTheme)
-      window.removeEventListener('keydown', onKeyDown)
-    }
-  }, [isOpen])
+      window.removeEventListener('voice-agent-widget:open', onOpen);
+      window.removeEventListener('voice-agent-widget:close', onClose);
+      window.removeEventListener('voice-agent-widget:toggle', onToggle);
+      window.removeEventListener('voice-agent-widget:theme', onTheme);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isOpen]);
 
-  const isLeft = config.position === 'bottom-left'
+  const isLeft = config.position === 'bottom-left';
 
   return (
     <MotionConfig reducedMotion="user">
@@ -71,10 +72,11 @@ export function WidgetRoot({ config }: { config: WidgetConfig }) {
         data-theme={theme}
         className={cn(
           'fixed bottom-5 z-[2147483000] text-foreground',
-          isLeft ? 'left-5' : 'right-5',
+          isLeft ? 'left-5' : 'right-5'
         )}
         style={{
-          fontFamily: "'Plus Jakarta Sans', Inter, system-ui, -apple-system, sans-serif",
+          fontFamily:
+            "'Plus Jakarta Sans', Inter, system-ui, -apple-system, sans-serif",
         }}
       >
         <AnimatePresence>
@@ -90,7 +92,11 @@ export function WidgetRoot({ config }: { config: WidgetConfig }) {
             >
               <header className="flex h-13.5 shrink-0 items-center justify-between border-b border-border bg-card px-3.5 backdrop-blur-md">
                 <div className="flex items-center gap-2.5">
-                  <VoiceOrb state={voiceState} size={32} audioLevel={audioLevel} />
+                  <VoiceOrb
+                    state={voiceState}
+                    size={32}
+                    audioLevel={audioLevel}
+                  />
                   <div>
                     <div className="text-sm font-semibold">{config.title}</div>
                     <div className="text-[11px] text-muted-foreground capitalize">
@@ -129,7 +135,7 @@ export function WidgetRoot({ config }: { config: WidgetConfig }) {
 
         <div className={cn('flex', isLeft ? 'justify-start' : 'justify-end')}>
           <Button
-            onClick={() => setIsOpen((prev) => !prev)}
+            onClick={() => setIsOpen(prev => !prev)}
             aria-label="Toggle AI Assistant"
             className="h-14 w-14 overflow-hidden rounded-full border border-white/20 p-0 shadow-xl shadow-indigo-500/45 hover:-translate-y-0.5 hover:scale-105"
           >
@@ -146,5 +152,5 @@ export function WidgetRoot({ config }: { config: WidgetConfig }) {
         </div>
       </div>
     </MotionConfig>
-  )
+  );
 }

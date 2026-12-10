@@ -11,7 +11,9 @@ def test_rag_upload_and_search(client, admin_headers):
     assert upload_data["status"] == "indexed"
     assert upload_data["chunks"] == 1
 
-    search_resp = client.get("/api/rag/search?query=LangGraph&k=2", headers=admin_headers)
+    search_resp = client.get(
+        "/api/rag/search?query=LangGraph&k=2", headers=admin_headers
+    )
     assert search_resp.status_code == 200
     results = search_resp.json()
     assert len(results) == 1

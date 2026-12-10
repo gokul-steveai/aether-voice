@@ -13,6 +13,13 @@ class Settings(BaseSettings):
 
     UPLOAD_DIR: str = "./data/uploads"
     MAX_UPLOAD_BYTES: int = 10 * 1024 * 1024  # 10 MB
+    MAX_AUDIO_UPLOAD_BYTES: int = 25 * 1024 * 1024  # 25 MB
+
+    STT_MODEL_NAME: str = "small"
+    STT_LANGUAGE: str = "en"
+    STT_BEAM_SIZE: int = 5
+    TTS_VOICE: str = "en_US-lessac-medium"
+    TTS_MODEL_DIR: str = "./data/tts_models"
 
     CHROMA_PERSIST_DIR: str = "./data/chroma_db"
     EMBEDDING_MODEL: str = "all-MiniLM-L6-v2"

@@ -6,13 +6,13 @@ from typing import Any
 
 from langchain_core.tools import tool
 
-from app.services.rag_service import get_rag_service
-
 MAX_EXPONENTIATION_DEPTH = 3
 MAX_EXPONENTIATION_VALUE = 10**10
 MAX_OPERAND_VALUE = 10**6
 
-BINARY_OPERATORS: dict[type[ast.operator], Callable[[int | float, int | float], int | float]] = {
+BINARY_OPERATORS: dict[
+    type[ast.operator], Callable[[int | float, int | float], int | float]
+] = {
     ast.Add: operator.add,
     ast.Sub: operator.sub,
     ast.Mult: operator.mul,
@@ -49,6 +49,8 @@ def _extract_url_citation(metadata: dict[str, Any]) -> dict[str, str | None] | N
 @tool(response_format="content_and_artifact")
 async def rag_search_tool(query: str) -> tuple[str, list[dict[str, str | None]]]:
     """Search the knowledge base for relevant information about the user's query."""
+    from app.core.dependencies import get_rag_service
+
     results = await get_rag_service().similarity_search(query, k=3)
     if not results:
         return "No relevant information found in the knowledge base.", []
@@ -78,7 +80,9 @@ def calculator_tool(expression: str) -> str:
 
     def _eval_node(node: ast.AST, pow_depth: int = 0) -> int | float:
         if isinstance(node, ast.Constant):
-            if isinstance(node.value, (int, float)) and not isinstance(node.value, bool):
+            if isinstance(node.value, (int, float)) and not isinstance(
+                node.value, bool
+            ):
                 if abs(node.value) > MAX_OPERAND_VALUE:
                     raise ValueError(f"Operand value too large: {node.value}")
                 return node.value
