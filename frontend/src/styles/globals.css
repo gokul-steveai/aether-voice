@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 :root,
 :host,
@@ -87,7 +87,8 @@
 
 body {
   margin: 0;
-  font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-family:
+    'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
   background: var(--background);
   color: var(--foreground);
   -webkit-font-smoothing: antialiased;
@@ -110,11 +111,18 @@ body {
 
 .spatial-stage {
   background:
-    radial-gradient(ellipse 65% 45% at 50% 0%, var(--accent-glow), transparent 65%),
+    radial-gradient(
+      ellipse 65% 45% at 50% 0%,
+      var(--accent-glow),
+      transparent 65%
+    ),
     radial-gradient(circle 360px at 85% 85%, var(--cyan-glow), transparent 70%),
-    radial-gradient(var(--grid-dot) 1px, transparent 1px),
-    var(--background);
-  background-size: 100% 100%, 100% 100%, 24px 24px, 100% 100%;
+    radial-gradient(var(--grid-dot) 1px, transparent 1px), var(--background);
+  background-size:
+    100% 100%,
+    100% 100%,
+    24px 24px,
+    100% 100%;
 }
 
 .font-mono-code {

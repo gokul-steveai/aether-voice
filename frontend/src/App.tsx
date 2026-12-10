@@ -1,56 +1,57 @@
-import { MotionConfig } from 'motion/react'
-import { lazy, Suspense, useEffect, useState } from 'react'
-import { AdminLoginDialog } from '@/components/admin/AdminLoginDialog'
-import { ChatHeader } from '@/components/chat/ChatHeader'
-import { ChatView } from '@/components/chat/ChatView'
-import { InputComposer } from '@/components/chat/InputComposer'
-import { Sidebar } from '@/components/layout/Sidebar'
-import { VoiceStageOverlay } from '@/components/voice/VoiceStageOverlay'
-import { RequireRole } from '@/guards/RequireRole'
-import { useAuthStore } from '@/store/authStore'
-import { useChatStore } from '@/store/chatStore'
-import type { ThemeMode } from '@/types/api'
+import { MotionConfig } from 'motion/react';
+import { lazy, Suspense, useEffect, useState } from 'react';
+
+import { AdminLoginDialog } from '@/components/admin/AdminLoginDialog';
+import { ChatHeader } from '@/components/chat/ChatHeader';
+import { ChatView } from '@/components/chat/ChatView';
+import { InputComposer } from '@/components/chat/InputComposer';
+import { Sidebar } from '@/components/layout/Sidebar';
+import { VoiceStageOverlay } from '@/components/voice/VoiceStageOverlay';
+import { RequireRole } from '@/guards/RequireRole';
+import { useAuthStore } from '@/store/authStore';
+import { useChatStore } from '@/store/chatStore';
+import type { ThemeMode } from '@/types/api';
 
 const KnowledgeBasePanel = lazy(
-  () => import('@/components/admin/KnowledgeBasePanel'),
-)
+  () => import('@/components/admin/KnowledgeBasePanel')
+);
 
 export default function App() {
-  const principal = useAuthStore((s) => s.principal)
-  const hydrate = useAuthStore((s) => s.hydrate)
-  const logout = useAuthStore((s) => s.logout)
-  const isAdmin = principal?.role === 'admin'
+  const principal = useAuthStore(s => s.principal);
+  const hydrate = useAuthStore(s => s.hydrate);
+  const logout = useAuthStore(s => s.logout);
+  const isAdmin = principal?.role === 'admin';
 
-  const sessions = useChatStore((s) => s.sessions)
-  const activeSessionId = useChatStore((s) => s.activeSessionId)
-  const voiceState = useChatStore((s) => s.voiceState)
-  const autoSpeak = useChatStore((s) => s.autoSpeak)
-  const setAutoSpeak = useChatStore((s) => s.setAutoSpeak)
-  const loadSessions = useChatStore((s) => s.loadSessions)
-  const selectSession = useChatStore((s) => s.selectSession)
+  const sessions = useChatStore(s => s.sessions);
+  const activeSessionId = useChatStore(s => s.activeSessionId);
+  const voiceState = useChatStore(s => s.voiceState);
+  const autoSpeak = useChatStore(s => s.autoSpeak);
+  const setAutoSpeak = useChatStore(s => s.setAutoSpeak);
+  const loadSessions = useChatStore(s => s.loadSessions);
+  const selectSession = useChatStore(s => s.selectSession);
 
-  const [activeTab, setActiveTab] = useState<'chat' | 'admin'>('chat')
-  const [loginOpen, setLoginOpen] = useState(false)
-  const [voiceModeOpen, setVoiceModeOpen] = useState(false)
-  const [sidebarOpen, setSidebarOpen] = useState(false)
-  const [theme, setTheme] = useState<ThemeMode>('dark')
+  const [activeTab, setActiveTab] = useState<'chat' | 'admin'>('chat');
+  const [loginOpen, setLoginOpen] = useState(false);
+  const [voiceModeOpen, setVoiceModeOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [theme, setTheme] = useState<ThemeMode>('dark');
 
-  const effectiveTab = isAdmin ? activeTab : 'chat'
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme)
-  }, [theme])
+  const effectiveTab = isAdmin ? activeTab : 'chat';
 
   useEffect(() => {
-    void hydrate()
-    void loadSessions()
-  }, [hydrate, loadSessions])
+    document.documentElement.setAttribute('data-theme', theme);
+  }, [theme]);
+
+  useEffect(() => {
+    void hydrate();
+    void loadSessions();
+  }, [hydrate, loadSessions]);
 
   const handleSelectSession = (sessionId: string | null) => {
-    void selectSession(sessionId)
-    setActiveTab('chat')
-    setSidebarOpen(false)
-  }
+    void selectSession(sessionId);
+    setActiveTab('chat');
+    setSidebarOpen(false);
+  };
 
   return (
     <MotionConfig reducedMotion="user">
@@ -63,11 +64,11 @@ export default function App() {
           activeSessionId={activeSessionId}
           activeTab={effectiveTab}
           onClose={() => setSidebarOpen(false)}
-          onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+          onToggleTheme={() => setTheme(t => (t === 'dark' ? 'light' : 'dark'))}
           onSelectSession={handleSelectSession}
           onToggleAdminTab={() => {
-            setActiveTab((t) => (t === 'admin' ? 'chat' : 'admin'))
-            setSidebarOpen(false)
+            setActiveTab(t => (t === 'admin' ? 'chat' : 'admin'));
+            setSidebarOpen(false);
           }}
           onOpenLogin={() => setLoginOpen(true)}
           onLogout={logout}
@@ -114,5 +115,5 @@ export default function App() {
         />
       </div>
     </MotionConfig>
-  )
+  );
 }

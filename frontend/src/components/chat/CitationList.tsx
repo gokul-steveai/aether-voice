@@ -1,25 +1,27 @@
-import { ExternalLink, Link2 } from 'lucide-react'
-import type { SourceCitation } from '@/types/api'
+import { ExternalLink, Link2 } from 'lucide-react';
+
+import type { SourceCitation } from '@/types/api';
 
 function formatHostname(url: string): string {
   try {
-    return new URL(url).hostname.replace(/^www\./, '')
+    return new URL(url).hostname.replace(/^www\./, '');
   } catch {
-    return url
+    return url;
   }
 }
 
 export function CitationList({ citations }: { citations: SourceCitation[] }) {
-  if (!citations.length) return null
+  if (!citations.length) return null;
 
   return (
     <div
       className="mt-3 flex flex-wrap gap-2 border-t border-border pt-3"
       aria-label="Sources"
     >
-      {citations.map((item) => {
-        const domain = formatHostname(item.url)
-        const label = item.title && item.title !== item.url ? item.title : domain
+      {citations.map(item => {
+        const domain = formatHostname(item.url);
+        const label =
+          item.title && item.title !== item.url ? item.title : domain;
         return (
           <a
             key={item.url}
@@ -36,8 +38,8 @@ export function CitationList({ citations }: { citations: SourceCitation[] }) {
             )}
             <ExternalLink size={11} className="text-muted-foreground" />
           </a>
-        )
+        );
       })}
     </div>
-  )
+  );
 }

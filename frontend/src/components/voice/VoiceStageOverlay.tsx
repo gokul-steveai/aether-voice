@@ -1,73 +1,75 @@
-import { Mic, Send, X } from 'lucide-react'
-import { AnimatePresence, motion } from 'motion/react'
-import { useCallback, useEffect, useState } from 'react'
-import { AlertBanner } from '@/components/ui/alert-banner'
-import { Button } from '@/components/ui/button'
-import { useVoiceInput } from '@/hooks/useVoiceInput'
-import { useChatStore } from '@/store/chatStore'
-import { VoiceOrb } from './VoiceOrb'
-import { VoiceStatusBadge } from './VoiceStatusBadge'
+import { Mic, Send, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { useCallback, useEffect, useState } from 'react';
+
+import { AlertBanner } from '@/components/ui/alert-banner';
+import { Button } from '@/components/ui/button';
+import { useVoiceInput } from '@/hooks/useVoiceInput';
+import { useChatStore } from '@/store/chatStore';
+
+import { VoiceOrb } from './VoiceOrb';
+import { VoiceStatusBadge } from './VoiceStatusBadge';
 
 interface VoiceStageOverlayProps {
-  open: boolean
-  onClose: () => void
+  open: boolean;
+  onClose: () => void;
 }
 
 export function VoiceStageOverlay({ open, onClose }: VoiceStageOverlayProps) {
-  const messages = useChatStore((s) => s.messages)
-  const voiceState = useChatStore((s) => s.voiceState)
-  const audioLevel = useChatStore((s) => s.audioLevel)
-  const isSending = useChatStore((s) => s.isSending)
-  const setVoiceState = useChatStore((s) => s.setVoiceState)
-  const setAudioLevel = useChatStore((s) => s.setAudioLevel)
-  const setAutoSpeak = useChatStore((s) => s.setAutoSpeak)
-  const sendMessage = useChatStore((s) => s.sendMessage)
-  const [liveTranscript, setLiveTranscript] = useState('')
+  const messages = useChatStore(s => s.messages);
+  const voiceState = useChatStore(s => s.voiceState);
+  const audioLevel = useChatStore(s => s.audioLevel);
+  const isSending = useChatStore(s => s.isSending);
+  const setVoiceState = useChatStore(s => s.setVoiceState);
+  const setAudioLevel = useChatStore(s => s.setAudioLevel);
+  const setAutoSpeak = useChatStore(s => s.setAutoSpeak);
+  const sendMessage = useChatStore(s => s.sendMessage);
+  const [liveTranscript, setLiveTranscript] = useState('');
 
   const handleTranscript = useCallback((text: string) => {
-    setLiveTranscript(text)
-  }, [])
+    setLiveTranscript(text);
+  }, []);
 
   const handleStateChange = useCallback(
     (listening: boolean) => {
-      setVoiceState(listening ? 'listening' : 'idle')
+      setVoiceState(listening ? 'listening' : 'idle');
     },
-    [setVoiceState],
-  )
+    [setVoiceState]
+  );
 
   const { isListening, voiceError, toggle, stop } = useVoiceInput({
     onTranscript: handleTranscript,
     onAudioLevel: setAudioLevel,
     onStateChange: handleStateChange,
-  })
+  });
 
   useEffect(() => {
     if (!open) {
-      stop()
-      return
+      stop();
+      return;
     }
-    setAutoSpeak(true)
+    setAutoSpeak(true);
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', onKeyDown)
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
     return () => {
-      window.removeEventListener('keydown', onKeyDown)
-      stop()
-    }
-  }, [onClose, open, setAutoSpeak, stop])
+      window.removeEventListener('keydown', onKeyDown);
+      stop();
+    };
+  }, [onClose, open, setAutoSpeak, stop]);
 
   const lastAssistant = [...messages]
     .reverse()
-    .find((m) => m.role === 'assistant')
+    .find(m => m.role === 'assistant');
 
   const handleSendSpoken = async () => {
-    const text = liveTranscript.trim()
-    if (!text || isSending) return
-    stop()
-    setLiveTranscript('')
-    await sendMessage(text)
-  }
+    const text = liveTranscript.trim();
+    if (!text || isSending) return;
+    stop();
+    setLiveTranscript('');
+    await sendMessage(text);
+  };
 
   return (
     <AnimatePresence>
@@ -117,7 +119,9 @@ export function VoiceStageOverlay({ open, onClose }: VoiceStageOverlayProps) {
               {liveTranscript ? (
                 <span>“{liveTranscript}”</span>
               ) : isListening ? (
-                <span className="text-slate-400">Listening… speak naturally</span>
+                <span className="text-slate-400">
+                  Listening… speak naturally
+                </span>
               ) : isSending ? (
                 <span className="text-violet-300">
                   Thinking & searching knowledge base…
@@ -161,5 +165,5 @@ export function VoiceStageOverlay({ open, onClose }: VoiceStageOverlayProps) {
         </motion.div>
       )}
     </AnimatePresence>
-  )
+  );
 }

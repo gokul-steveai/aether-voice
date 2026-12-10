@@ -1,14 +1,15 @@
-import path from 'node:path'
-import tailwindcss from '@tailwindcss/vite'
-import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import path from 'node:path';
+
+import tailwindcss from '@tailwindcss/vite';
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
 
 export default defineConfig(({ mode }) => {
   const resolve = {
     alias: {
       '@': path.resolve(import.meta.dirname, './src'),
     },
-  }
+  };
 
   if (mode === 'widget') {
     return {
@@ -27,7 +28,7 @@ export default defineConfig(({ mode }) => {
           fileName: () => 'widget.js',
         },
       },
-    }
+    };
   }
 
   return {
@@ -65,5 +66,5 @@ export default defineConfig(({ mode }) => {
         '/health': 'http://127.0.0.1:8000',
       },
     },
-  }
-})
+  };
+});

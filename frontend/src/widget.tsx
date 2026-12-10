@@ -1,17 +1,19 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import { WidgetRoot, type WidgetConfig } from './components/widget/WidgetRoot'
-import globalsCss from './styles/globals.css?inline'
-import type { ThemeMode } from './types/api'
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+
+import { WidgetRoot, type WidgetConfig } from './components/widget/WidgetRoot';
+import type { ThemeMode } from './types/api';
+
+import globalsCss from './styles/globals.css?inline';
 
 declare global {
   interface Window {
     VoiceAgentWidget?: {
-      open: () => void
-      close: () => void
-      toggle: () => void
-      setTheme: (theme: ThemeMode) => void
-    }
+      open: () => void;
+      close: () => void;
+      toggle: () => void;
+      setTheme: (theme: ThemeMode) => void;
+    };
   }
 }
 
@@ -19,52 +21,57 @@ function readScriptConfig(scriptEl: HTMLScriptElement | null): WidgetConfig {
   const target =
     scriptEl ??
     document.querySelector<HTMLScriptElement>(
-      'script[data-site-key], script[src*="widget.js"]',
-    )
-  const ds = target?.dataset ?? {}
+      'script[data-site-key], script[src*="widget.js"]'
+    );
+  const ds = target?.dataset ?? {};
   return {
     apiBaseUrl: ds.apiBase ?? '',
     siteKey: ds.siteKey ?? 'pub_site_dev',
     theme: ds.theme === 'light' ? 'light' : 'dark',
     position: ds.position === 'bottom-left' ? 'bottom-left' : 'bottom-right',
     title: ds.title ?? 'AI Assistant',
-  }
+  };
 }
 
-const initialScript = document.currentScript as HTMLScriptElement | null
+const initialScript = document.currentScript as HTMLScriptElement | null;
 
 function mountWidget() {
-  if (document.querySelector('voice-agent-widget')) return
+  if (document.querySelector('voice-agent-widget')) return;
 
-  const config = readScriptConfig(initialScript)
-  const host = document.createElement('voice-agent-widget')
-  const shadow = host.attachShadow({ mode: 'open' })
+  const config = readScriptConfig(initialScript);
+  const host = document.createElement('voice-agent-widget');
+  const shadow = host.attachShadow({ mode: 'open' });
 
-  const styleEl = document.createElement('style')
-  styleEl.textContent = globalsCss
-  shadow.appendChild(styleEl)
+  const styleEl = document.createElement('style');
+  styleEl.textContent = globalsCss;
+  shadow.appendChild(styleEl);
 
-  const mountPoint = document.createElement('div')
-  shadow.appendChild(mountPoint)
-  document.body.appendChild(host)
+  const mountPoint = document.createElement('div');
+  shadow.appendChild(mountPoint);
+  document.body.appendChild(host);
 
   createRoot(mountPoint).render(
     <StrictMode>
       <WidgetRoot config={config} />
-    </StrictMode>,
-  )
+    </StrictMode>
+  );
 
   window.VoiceAgentWidget = {
-    open: () => window.dispatchEvent(new CustomEvent('voice-agent-widget:open')),
-    close: () => window.dispatchEvent(new CustomEvent('voice-agent-widget:close')),
-    toggle: () => window.dispatchEvent(new CustomEvent('voice-agent-widget:toggle')),
+    open: () =>
+      window.dispatchEvent(new CustomEvent('voice-agent-widget:open')),
+    close: () =>
+      window.dispatchEvent(new CustomEvent('voice-agent-widget:close')),
+    toggle: () =>
+      window.dispatchEvent(new CustomEvent('voice-agent-widget:toggle')),
     setTheme: (theme: ThemeMode) =>
-      window.dispatchEvent(new CustomEvent('voice-agent-widget:theme', { detail: theme })),
-  }
+      window.dispatchEvent(
+        new CustomEvent('voice-agent-widget:theme', { detail: theme })
+      ),
+  };
 }
 
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', mountWidget, { once: true })
+  document.addEventListener('DOMContentLoaded', mountWidget, { once: true });
 } else {
-  mountWidget()
+  mountWidget();
 }
