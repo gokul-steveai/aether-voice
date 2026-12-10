@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aether Voice — Local Embed Test</title>
+    <style>
+      body {
+        font-family: system-ui, -apple-system, sans-serif;
+        max-width: 720px;
+        margin: 64px auto;
+        padding: 0 20px;
+        background: #f8fafc;
+        color: #0f172a;
+        line-height: 1.6;
+      }
+      .card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 20px;
+        margin-top: 20px;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 14px;
+      }
+      button {
+        padding: 9px 14px;
+        border-radius: 9px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #0f172a;
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #f1f5f9;
+      }
+      code {
+        background: #e2e8f0;
+        padding: 2px 6px;
+        border-radius: 5px;
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>External Host Site (Local Embed Test)</h1>
+    <p>
+      This page simulates a third-party website embedding
+      <strong>Aether Voice</strong> against your local FastAPI backend
+      (<code>http://127.0.0.1:8000</code>).
+    </p>
+
+    <div class="card">
+      <strong>Widget Controls</strong>
+      <div class="actions">
+        <button onclick="window.VoiceAgentWidget?.open()">Open</button>
+        <button onclick="window.VoiceAgentWidget?.close()">Close</button>
+        <button onclick="window.VoiceAgentWidget?.toggle()">Toggle</button>
+        <button onclick="window.VoiceAgentWidget?.setTheme('light')">Light Theme</button>
+        <button onclick="window.VoiceAgentWidget?.setTheme('dark')">Dark Theme</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <strong>How to Serve Locally</strong>
+      <ol>
+        <li>Start backend: <code>cd backend && uv run uvicorn app.main:app --reload --port 8000</code></li>
+        <li>Serve this root folder: <code>python3 -m http.server 3000</code></li>
+        <li>Open <code>http://localhost:3000/index.html</code></li>
+      </ol>
+    </div>
+
+    <!-- Built widget bundle (from: cd frontend && pnpm build:widget) -->
+    <script
+      src="./frontend/dist-widget/widget.js"
+      data-api-base="http://127.0.0.1:8000"
+      data-site-key="pub_site_dev"
+      data-theme="dark"
+      data-position="bottom-right"
+      data-title="Aether Voice Support"
+    ></script>
+  </body>
+</html>

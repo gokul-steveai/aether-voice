@@ -1,0 +1,3762 @@
+Build Free Agentic RAG Chatbot
+https://chatgpt.com/c/6b191bad-854c-83ec-aa85-9290b9e26b0f
+Created: December 9, 2026 at 02:43 PM
+Updated: December 9, 2026 at 03:03 PM
+Exported: December 9, 2026 at 03:06 PM
+Size: 90,762 characters  ·  10,906 words  ·  6 messages
+
+========================================
+
+[USER]  (Dec 9, 2026, 02:44 PM):
+If I want to build a text-to-speech chatbot with Rag and agentic capabilities. Can I build it free of cost or using FreeLlmAPI
+
+[CHATGPT]  (Dec 9, 2026, 02:44 PM):
+Yes! You can build a Text-to-Speech (TTS) conversational chatbot with RAG and agentic capabilities at zero cost, especially for a learning project, portfolio project, or proof of concept.
+
+You can also use free LLM APIs instead of running large language models locally.
+
+The key is to choose free components for each layer rather than relying on one provider for everything.
+
+1. Recommended architecture
+
+I would build it as a voice-enabled Agentic RAG chatbot with the following workflow:
+
+<icon name="mic" size="xl"/>
+User speaks
+
+Microphone input
+
+<icon name="arrow-down" color="secondary" size="lg"/>
+
+Speech-to-Text (STT)
+
+Whisper / faster-whisper
+
+<icon name="arrow-down" color="secondary" size="lg"/>
+
+Agentic RAG Backend
+
+LangGraph / LangChain / Python
+
+-item background="surface" radius="md" padding={2}>
+<icon name="brain" size="lg"/>
+LLM
+
+Reasoning and response generation
+
+-item>
+
+-item background="surface" radius="md" padding={2}>
+<icon name="database" size="lg"/>
+Vector DB
+
+Document retrieval
+
+-item>
+
+-item background="surface" radius="md" padding={2}>
+<icon name="wrench" size="lg"/>
+Tools
+
+API calls and external actions
+
+-item>
+
+-item background="surface" radius="md" padding={2}>
+<icon name="messages-square" size="lg"/>
+Memory
+
+Conversation history
+
+-item>
+
+<icon name="arrow-down" color="secondary" size="lg"/>
+
+Text-to-Speech (TTS)
+
+Piper / Kokoro / Edge TTS
+
+<icon name="arrow-down" color="secondary" size="lg"/>
+
+<icon name="volume-2" size="xl"/>
+Chatbot speaks the response
+
+Audio output to the user
+
+You can also support normal text input alongside voice input.
+
+2. Free technology stack
+
+Here is the stack I recommend:
+
+| Component | Recommended technology | Cost |
+|---|---|---|
+| Frontend | React or Streamlit | Free |
+| Backend | Python + FastAPI | Free |
+| LLM | Groq API / Gemini API | Free tier |
+| Alternative LLM | OpenRouter free models | Free tier |
+| STT | Faster-Whisper | Free, local |
+| TTS | Kokoro / Piper | Free, local |
+| Embeddings | Sentence Transformers | Free, local |
+| Vector database | FAISS / ChromaDB | Free, local |
+| RAG framework | LangChain / LangGraph | Free, open source |
+| Agent orchestration | LangGraph | Free, open source |
+| Conversation memory | SQLite / PostgreSQL | Free, local |
+| Document processing | PyMuPDF / python-docx | Free |
+
+Free LLM API options
+
+These are the providers I would consider:
+
+1. Groq
+
+My recommendation for fast inference
+
+- Hosted open-weight models.
+- OpenAI-compatible API.
+- Suitable for agent tool calling and conversational responses.
+- Free usage has rate and token limits.
+
+<Link url="https://console.groq.com/" title="Groq Console"/> · <Link url="https://console.groq.com/docs/overview" title="Documentation"/>
+
+2. Google Gemini API
+
+- Free-tier models available.
+- Good for conversational applications.
+- Supports structured outputs and tool calling.
+- Free-tier quotas and data-use terms apply.
+
+<Link url="https://aistudio.google.com/" title="Google AI Studio"/> · <Link url="https://ai.google.dev/gemini-api/docs" title="Documentation"/>
+  </row>
+  <divider color="subtle"/>
+  <row align=start gap={3}>
+
+    <box flex="1" gap={1}>
+      3. OpenRouter
+
+      - Access multiple LLM providers through one API.
+      - Supports models with a :free suffix.
+      - Convenient for switching models.
+      - Free models have request limits and availability can change.
+
+      <text color="secondary" size="xs"><Link url="https://openrouter.ai/" title="OpenRouter"/> · <Link url="https://openrouter.ai/docs" title="Documentation"/></text>
+    </box>
+  </row>
+</box>
+ 
+Current free-tier comparisons also show that none of these providers offers unlimited API usage.
+
+3. How the RAG and agentic capabilities would work
+
+I would separate the chatbot into two main workflows.
+
+A. RAG workflow
+
+1. User uploads PDF, DOCX, TXT, or other documents.
+2. Extract text from documents.
+3. Split documents into chunks.
+4. Generate embeddings using Sentence Transformers.
+5. Store embeddings in FAISS or ChromaDB.
+6. Retrieve relevant chunks when the user asks a question.
+7. Send retrieved context to the LLM.
+8. Generate a grounded answer with document citations.
+9. Convert the answer into speech.
+
+B. Agentic workflow
+
+Instead of simply retrieving documents for every question, an agent decides what action is required.
+
+For example:
+
+| User question | Agent action |
+|---|---|
+| What does my document say about pricing? | RAG retrieval |
+| Search the latest information about AWS Bedrock. | Web search tool |
+| Calculate the total project cost. | Calculator tool |
+| Summarize my uploaded documents. | Document retrieval + summarization |
+| What did I ask earlier? | Conversation memory |
+
+You can implement this using LangGraph with conditional routing, tool calling, and state management.
+
+4. Speech-to-Text and Text-to-Speech without API costs
+
+This is important because you don't need paid speech APIs.
+
+Speech-to-Text: Faster-Whisper
+
+- Runs locally.
+- Converts microphone audio into text.
+- Supports multiple languages.
+- No per-request API charges.
+
+<Link url="https://github.com/SYSTRAN/faster-whisper" title="GitHub repository"/>
+
+Text-to-Speech: Kokoro
+
+- Natural-sounding speech.
+- Runs locally.
+- Multiple voice options.
+- Good candidate for conversational voice output.
+
+<Link url="https://github.com/hexgrad/kokoro" title="GitHub repository"/>
+
+Alternative: Piper TTS
+
+- Lightweight local inference.
+- Suitable for CPU-based systems.
+- No external TTS API required.
+
+<Link url="https://github.com/rhasspy/piper" title="GitHub repository"/>
+
+5. Can the entire project run at zero cost?
+
+Yes, with some conditions.
+
+| Resource | Zero-cost approach |
+|---|---|
+| LLM inference | Free API quota or Ollama |
+| STT | Local Faster-Whisper |
+| TTS | Local Kokoro/Piper |
+| Embeddings | Local Sentence Transformers |
+| Vector DB | Local FAISS |
+| Backend | Local FastAPI |
+| Frontend | Local React |
+| Storage | Local filesystem / SQLite |
+| Deployment | Run locally |
+
+The main limitation is hardware. Local speech models and LLMs need sufficient RAM/compute. Free API providers also impose quotas.
+
+My recommendation: Develop and test locally first. You can build the complete application without paying for LLM, STT, TTS, embedding, or vector database APIs.
+
+6. Proposed project structure
+
+I would organize it like this:
+
+```text
+voice-agentic-rag/
+│
+├── frontend/
+│   ├── components/
+│   ├── audio_recorder/
+│   └── chat_interface/
+│
+├── backend/
+│   ├── api/
+│   ├── speech/
+│   │   ├── stt.py
+│   │   └── tts.py
+│   │
+│   ├── llm/
+│   │   └── model_provider.py
+│   │
+│   ├── rag/
+│   │   ├── ingestion.py
+│   │   ├── chunking.py
+│   │   ├── embeddings.py
+│   │   └── retrieval.py
+│   │
+│   ├── agents/
+│   │   ├── graph.py
+│   │   ├── tools.py
+│   │   └── router.py
+│   │
+│   ├── memory/
+│   └── main.py
+│
+├── documents/
+├── vector_store/
+├── requirements.txt
+└── README.md
+```
+
+7. Let's decide the implementation approach
+
+I would suggest building this as a proper portfolio-level project rather than just a basic voice chatbot.
+
+{@body const [mode,setMode] = DIL.useState("hybrid")}
+{@body const [frontend,setFrontend] = DIL.useState("react")}
+{@body const [level,setLevel] = DIL.useState("advanced")}
+{@body const [features,setFeatures] = DIL.useState(["RAG","Agent tools","Conversation memory","Document citations","Voice conversation"])}
+1. LLM deployment approach
+<radio-group direction="col" value={mode} onChange={setMode}>
+<radio value="hybrid">Hybrid: Free LLM APIs + local models</radio>
+<radio value="local">Fully local: Ollama + local models</radio>
+<radio value="api">Free LLM APIs only</radio>
+</radio-group>
+
+2. Frontend
+<radio-group direction="col" value={frontend} onChange={setFrontend}>
+<radio value="react">React + FastAPI</radio>
+<radio value="streamlit">Streamlit + FastAPI</radio>
+</radio-group>
+
+3. Project complexity
+<radio-group direction="col" value={level} onChange={setLevel}>
+<radio value="beginner">Beginner – Basic voice RAG chatbot</radio>
+<radio value="intermediate">Intermediate – RAG + tools + memory</radio>
+<radio value="advanced">Advanced – Production-oriented agentic voice RAG</radio>
+</radio-group>
+
+4. Features to implement
+
+Select the capabilities you want included.
+
+{#each ["RAG","Agent tools","Conversation memory","Document citations","Voice conversation","Web search","Multi-agent orchestration","Streaming voice responses"] as f}
+<checkbox key={f} checked={features.includes(f)} onChange={v=>setFeatures(old=>v?[...old,f]:old.filter(x=>x!==f))} lineThrough={false}>{f}</checkbox>
+{/each}
+<button block onClick={()=>GenUI.issueNewTurn("Design the complete implementation roadmap for my zero-cost Text-to-Speech Agentic RAG chatbot. LLM approach: "+mode+". Frontend: "+frontend+". Complexity: "+level+". Features: "+features.join(", ")+". Include architecture, technology choices, setup, implementation phases, Python code, and deployment.")}>Build my project roadmap <icon name="arrow-right" size="sm"/></button>
+
+My preferred combination would be Hybrid + React + FastAPI + LangGraph + FAISS + Faster-Whisper + Kokoro + Groq/Gemini. It gives you practical experience with voice AI, RAG, agent orchestration, tool calling, and LLM integration without requiring a paid API subscription.
+
+[USER]  (Dec 9, 2026, 02:50 PM):
+Design the complete implementation roadmap for my zero-cost Text-to-Speech Agentic RAG chatbot. LLM approach: hybrid. Frontend: react. Complexity: advanced. Features: RAG, Agent tools, Conversation memory, Document citations, Voice conversation, Web search, Multi-agent orchestration, Streaming voice responses. Include architecture, technology choices, setup, implementation phases, Python code, and deployment.
+
+[CHATGPT]  (Dec 9, 2026, 02:50 PM):
+Zero-Cost Voice-Enabled Agentic RAG Chatbot
+
+<badge color="success">Advanced project roadmap</badge> <badge color="info">Hybrid LLM architecture</badge> <badge color="success">Open-source + free-tier APIs</badge>
+
+The goal is to build a complete voice-enabled Agentic RAG platform where users can talk to an AI assistant, upload documents, ask questions about their knowledge base, perform web searches, use external tools, and receive natural-sounding spoken responses.
+
+We'll approach this as an advanced AI engineering project, with an architecture that can eventually be deployed as a production-oriented application.
+
+1. Project objectives
+
+The chatbot will support two interaction modes:
+
+- Text mode: Users type questions and receive text responses.
+- Voice mode: Users speak questions, the system transcribes them, processes them through the agentic RAG workflow, and speaks the response.
+
+The application will have these capabilities:
+
+| Capability | Implementation |
+|---|---|
+| Conversational LLM | Groq / Gemini API / Ollama |
+| RAG | LangChain + LangGraph |
+| Document ingestion | PDF, DOCX, TXT, Markdown |
+| Embeddings | Sentence Transformers |
+| Vector search | FAISS |
+| Agent orchestration | LangGraph |
+| Web search | Free search API or self-hosted search |
+| Agent tools | Calculator, document search, web search |
+| Conversation memory | LangGraph checkpointer + SQLite |
+| STT | Faster-Whisper |
+| TTS | Kokoro |
+| Streaming | FastAPI + WebSockets |
+| Frontend | React + TypeScript |
+| Backend | Python + FastAPI |
+
+Important cost distinction: The software stack can be free, but free hosted LLM and search API quotas are limited. Local inference avoids per-request API charges but requires sufficient hardware. Hosting and domain costs may also apply if you move beyond local deployment.
+
+2. High-level system architecture
+
+This is the architecture I recommend implementing.
+
+Voice Agentic RAG Platform
+
+<icon name="monitor-smartphone" size="xl"/>
+React + TypeScript Frontend
+
+Chat UI · Audio recording · Playback · Document management
+
+<icon name="arrow-down-up" color="secondary"/>
+
+REST API / WebSocket
+
+FastAPI Backend
+
+-item background="surface-secondary" radius="md" padding={2}>
+<icon name="mic" size="lg"/>
+Speech Service
+
+STT / TTS
+
+-item>
+
+-item background="surface-secondary" radius="md" padding={2}>
+<icon name="message-square" size="lg"/>
+Chat Service
+
+Sessions / streaming
+
+-item>
+
+-item background="surface-secondary" radius="md" padding={2}>
+<icon name="files" size="lg"/>
+Ingestion Service
+
+Upload / chunk / embed
+
+-item>
+
+-item background="surface-secondary" radius="md" padding={2}>
+<icon name="shield-check" size="lg"/>
+Security Layer
+
+Validation / permissions
+
+-item>
+
+<icon name="arrow-down-up" color="secondary"/>
+
+LangGraph Multi-Agent Orchestrator
+
+Supervisor / Intent Router
+
+Determines which specialist should handle the request
+
+-item border radius="md" padding={2}>
+RAG Agent
+
+Retrieval, reranking, citations
+
+-item>
+
+-item border radius="md" padding={2}>
+Web Research Agent
+
+Search and summarize
+
+-item>
+
+-item border radius="md" padding={2}>
+Tool Agent
+
+Calculator and APIs
+
+-item>
+
+-item border radius="md" padding={2}>
+Conversation Agent
+
+Memory and follow-ups
+
+-item>
+
+Response Synthesizer
+
+Combines evidence and generates final answer
+
+<icon name="arrow-down-up" color="secondary"/>
+
+Data and Model Layer
+
+-item background="surface-secondary" radius="md" padding={2}>
+<icon name="database" size="lg"/>
+FAISS
+
+Vector storage
+
+-item>
+
+-item background="surface-secondary" radius="md" padding={2}>
+<icon name="brain" size="lg"/>
+Embeddings
+
+Sentence Transformers
+
+-item>
+
+-item background="surface-secondary" radius="md" padding={2}>
+<icon name="cloud" size="lg"/>
+LLM Providers
+
+Groq / Gemini
+
+-item>
+
+-item background="surface-secondary" radius="md" padding={2}>
+<icon name="hard-drive" size="lg"/>
+SQLite
+
+Memory / metadata
+
+-item>
+
+<icon name="arrow-down" color="secondary"/>
+
+<icon name="volume-2" size="xl"/>
+Streaming Response
+
+Text chunks → TTS audio chunks → React audio player
+
+One important architectural decision: the speech pipeline and the agent workflow should be separate services/modules. This allows us to replace a speech model or LLM provider without redesigning the application.
+
+3. Technology choices and why
+
+A. LLM layer
+
+I recommend a provider abstraction so the application can switch between cloud APIs and local models.
+
+| Provider | Purpose |
+|---|---|
+| Groq | Fast hosted inference |
+| Gemini API | Alternative hosted LLM |
+| Ollama | Local fallback |
+| OpenRouter | Optional access to multiple model providers |
+
+Recommended strategy:
+
+- Primary: Groq.
+- Secondary: Gemini.
+- Local fallback: Ollama.
+
+Do not hardcode a model ID in your agent implementation. Use environment variables and a provider factory.
+
+Useful resources:
+
+- <Link url="https://console.groq.com/docs/overview" title="Groq API documentation"/>
+- <Link url="https://ai.google.dev/gemini-api/docs" title="Gemini API documentation"/>
+- <Link url="https://docs.ollama.com/" title="Ollama documentation"/>
+
+B. RAG layer
+
+| Component | Selection | Reason |
+|---|---|---|
+| Document extraction | PyMuPDF | PDF extraction |
+| DOCX extraction | python-docx | Word documents |
+| Chunking | RecursiveCharacterTextSplitter | Structure-aware splitting |
+| Embeddings | all-MiniLM-L6-v2 | Lightweight local embeddings |
+| Vector database | FAISS | Local similarity search |
+| Reranking | CrossEncoder | Improve retrieval relevance |
+| Retrieval | Similarity + metadata filtering | Context selection |
+
+Initially use all-MiniLM-L6-v2 for simplicity. You can later evaluate stronger embedding models such as BGE or E5.
+
+C. Agent orchestration
+
+Use LangGraph rather than building a complex agent loop manually.
+
+Why?
+
+- Explicit graph-based execution.
+- Conditional routing.
+- State management.
+- Tool calling.
+- Checkpointing.
+- Human-in-the-loop workflows.
+- Multi-agent coordination.
+
+Documentation: <Link url="https://docs.langchain.com/oss/python/langgraph/overview" title="LangGraph documentation"/>.
+
+D. Speech processing
+
+| Layer | Technology | Execution |
+|---|---|---|
+| Speech recognition | Faster-Whisper | Local |
+| Speech generation | Kokoro | Local |
+| Audio playback | Web Audio API | Browser |
+| Audio recording | MediaRecorder API | Browser |
+
+For the first implementation, use ordinary HTTP audio upload for STT and incremental text-to-audio generation for TTS. Then add WebSocket streaming.
+
+4. Detailed implementation roadmap
+
+I recommend developing this in 10 phases. Each phase should produce a working feature that we can test before moving forward.
+
+Development roadmap
+
+<list connector="solid" marker="number" gap={3}>
+<list-item>
+Phase 1 – Project foundation
+
+Foundation
+
+- Create React + TypeScript frontend.
+- Create FastAPI backend.
+- Configure environment variables.
+- Set up logging and API error handling.
+- Establish frontend/backend communication.
+
+Deliverable: Working React chat interface connected to FastAPI.
+
+</list-item>
+<list-item>
+Phase 2 – LLM integration
+
+- Implement provider abstraction.
+- Integrate Groq API.
+- Integrate Gemini API fallback.
+- Integrate Ollama as local provider.
+- Add streaming text generation.
+- Add model selection and retry logic.
+
+Deliverable: Working streaming AI chatbot.
+
+</list-item>
+<list-item>
+Phase 3 – RAG pipeline
+
+- Implement document uploads.
+- Extract text from PDF, DOCX, TXT and Markdown.
+- Implement chunking and metadata.
+- Generate embeddings.
+- Store vectors in FAISS.
+- Implement semantic retrieval.
+- Add metadata filters and reranking.
+
+Deliverable: Document-based chatbot with relevant retrieval.
+
+</list-item>
+<list-item>
+Phase 4 – Grounded answers and citations
+
+- Maintain document IDs and page numbers.
+- Return source metadata with retrieved chunks.
+- Generate citation-aware responses.
+- Display citations in React.
+- Add source preview and relevance scores.
+- Handle insufficient evidence.
+
+Deliverable: Answers grounded in uploaded documents.
+
+</list-item>
+<list-item>
+Phase 5 – Agentic capabilities
+
+- Create LangGraph state.
+- Implement supervisor routing.
+- Build RAG specialist agent.
+- Build web research agent.
+- Build calculator and utility tools.
+- Implement tool selection and execution.
+- Implement response synthesis.
+
+Deliverable: Multi-agent assistant that selects the appropriate workflow.
+
+</list-item>
+<list-item>
+Phase 6 – Conversation memory
+
+- Add conversation IDs.
+- Implement SQLite checkpointing.
+- Maintain conversation history.
+- Add short-term conversational memory.
+- Add long-term user memory.
+- Support conversation continuation.
+
+Deliverable: Persistent conversational assistant.
+
+</list-item>
+<list-item>
+Phase 7 – Speech-to-Text
+
+- Integrate Faster-Whisper.
+- Implement microphone recording in React.
+- Upload audio to FastAPI.
+- Convert audio into text.
+- Return transcription.
+- Support language selection.
+
+Deliverable: Users can ask questions by speaking.
+
+</list-item>
+<list-item>
+Phase 8 – Text-to-Speech
+
+- Integrate Kokoro TTS.
+- Generate audio from LLM responses.
+- Implement voice selection.
+- Split long responses into speech segments.
+- Stream audio chunks to the browser.
+- Support playback interruption.
+
+Deliverable: Chatbot responds with spoken audio.
+
+</list-item>
+<list-item>
+Phase 9 – Real-time voice experience
+
+- Implement WebSocket communication.
+- Stream transcription and text responses.
+- Generate speech incrementally.
+- Synchronize text and audio.
+- Handle cancellation and interruptions.
+- Add speaking/listening indicators.
+
+Deliverable: Interactive voice conversation.
+
+</list-item>
+<list-item>
+Phase 10 – Production readiness
+
+- Add authentication and authorization.
+- Add document isolation.
+- Add rate limiting.
+- Add background ingestion jobs.
+- Add observability and evaluation.
+- Add Docker deployment.
+- Implement automated tests.
+
+Deliverable: Deployable, tested application.
+
+</list-item>
+</list>
+
+5. Backend implementation
+
+Let's establish the foundation with actual Python code.
+
+5.1 Project setup
+
+Recommended prerequisites:
+
+- Python 3.11 or 3.12
+- Node.js LTS
+- Git
+- FFmpeg
+- Ollama (optional local LLM)
+- A Groq or Gemini API key
+
+I recommend Python 3.11 for the initial implementation to avoid unnecessary dependency compatibility issues across audio and ML libraries.
+
+Create the project:
+
+```bash
+mkdir voice-agentic-rag
+cd voice-agentic-rag
+
+mkdir backend frontend
+cd backend
+
+python3.11 -m venv .venv
+source .venv/bin/activate
+
+pip install --upgrade pip
+```
+
+5.2 Backend dependencies
+
+Create requirements.txt:
+
+```text
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic-settings
+
+langchain
+langchain-core
+langchain-community
+langchain-text-splitters
+langchain-groq
+langchain-google-genai
+langgraph
+langgraph-checkpoint-sqlite
+
+sentence-transformers
+faiss-cpu
+pymupdf
+python-docx
+
+faster-whisper
+pykokoro
+
+httpx
+websockets
+aiosqlite
+sqlalchemy
+
+pytest
+pytest-asyncio
+```
+
+Install:
+
+```bash
+pip install -r requirements.txt
+```
+
+Some audio dependencies may need platform-specific system libraries. Install and verify those independently rather than changing the entire environment when one package fails.
+
+5.3 Backend folder structure
+
+```text
+backend/
+│
+├── app/
+│   ├── main.py
+│   ├── config.py
+│   │
+│   ├── api/
+│   │   ├── chat.py
+│   │   ├── documents.py
+│   │   ├── speech.py
+│   │   └── websocket.py
+│   │
+│   ├── core/
+│   │   ├── llm_factory.py
+│   │   └── logging.py
+│   │
+│   ├── rag/
+│   │   ├── ingestion.py
+│   │   ├── chunking.py
+│   │   ├── embeddings.py
+│   │   ├── vector_store.py
+│   │   ├── retrieval.py
+│   │   └── citations.py
+│   │
+│   ├── agents/
+│   │   ├── state.py
+│   │   ├── supervisor.py
+│   │   ├── rag_agent.py
+│   │   ├── web_agent.py
+│   │   ├── tools.py
+│   │   └── graph.py
+│   │
+│   ├── speech/
+│   │   ├── stt.py
+│   │   └── tts.py
+│   │
+│   ├── memory/
+│   │   ├── checkpointer.py
+│   │   └── conversation.py
+│   │
+│   └── services/
+│       ├── chat_service.py
+│       └── document_service.py
+│
+├── data/
+├── vector_store/
+├── tests/
+├── requirements.txt
+└── .env
+```
+
+5.4 Environment configuration
+
+Create .env:
+
+```env
+APP_ENV=development
+
+GROQ_API_KEY=your_groq_api_key
+GEMINI_API_KEY=your_gemini_api_key
+
+LLM_PROVIDER=groq
+LLM_MODEL=your_supported_model_id
+
+EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2
+
+VECTOR_STORE_PATH=./vector_store
+UPLOAD_DIR=./data/uploads
+
+DATABASE_URL=sqlite+aiosqlite:///./data/app.db
+
+WHISPER_MODEL=base
+TTS_VOICE=af_heart
+```
+
+Never commit .env to Git.
+
+5.5 LLM provider abstraction
+
+This is an important architectural component.
+
+Instead of calling Groq directly throughout your code, create a common LLM factory.
+
+app/core/llm_factory.py
+
+```python
+import os
+
+from langchain_groq import ChatGroq
+from langchain_google_genai import ChatGoogleGenerativeAI
+
+def get_llm(provider: str | None = None):
+    provider = provider or os.getenv(
+        "LLM_PROVIDER", "groq"
+    )
+
+    if provider == "groq":
+        return ChatGroq(
+            model=os.getenv("LLM_MODEL"),
+            temperature=0,
+            streaming=True,
+        )
+
+    if provider == "gemini":
+        return ChatGoogleGenerativeAI(
+            model=os.getenv("GEMINI_MODEL"),
+            temperature=0,
+        )
+
+    raise ValueError(
+        f"Unsupported provider: {provider}"
+    )
+```
+
+For local Ollama, implement another provider using ChatOllama from langchain-ollama.
+
+Add a fallback policy around provider failures, but distinguish quota exhaustion, transient errors, authentication errors, and invalid model IDs. Do not retry permanent errors indefinitely.
+
+6. Implementing the RAG pipeline
+
+This is the foundation of the knowledge retrieval capability.
+
+6.1 Document ingestion
+
+The ingestion workflow:
+
+{#each [{n:"1",t:"Document upload",d:"PDF / DOCX / TXT / MD"},{n:"2",t:"Text extraction",d:"Extract content and page metadata"},{n:"3",t:"Chunking",d:"Split text into manageable segments"},{n:"4",t:"Embedding generation",d:"Convert chunks into vectors"},{n:"5",t:"Vector storage",d:"Store vectors and metadata in FAISS"},{n:"6",t:"Index ready",d:"Make documents available for retrieval"}] as p,i}
+
+{p.n}
+
+{p.t}
+
+{p.d}
+
+{#if i!==5}
+
+}>
+
+{/if}
+{/each}
+
+6.2 Document loading and chunking
+
+app/rag/ingestion.py
+
+```python
+from pathlib import Path
+
+from langchain_community.document_loaders import (
+    PyMuPDFLoader,
+    TextLoader,
+    Docx2txtLoader,
+)
+
+from langchain_text_splitters import (
+    RecursiveCharacterTextSplitter,
+)
+
+def load_document(file_path: str):
+    path = Path(file_path)
+    suffix = path.suffix.lower()
+
+    if suffix == ".pdf":
+        loader = PyMuPDFLoader(file_path)
+
+    elif suffix == ".docx":
+        loader = Docx2txtLoader(file_path)
+
+    elif suffix in [".txt", ".md"]:
+        loader = TextLoader(
+            file_path,
+            encoding="utf-8",
+        )
+
+    else:
+        raise ValueError("Unsupported document")
+
+    return loader.load()
+
+def split_documents(documents):
+    splitter = RecursiveCharacterTextSplitter(
+        chunk_size=1000,
+        chunk_overlap=200,
+        add_start_index=True,
+    )
+
+    chunks = splitter.split_documents(documents)
+
+    for index, chunk in enumerate(chunks):
+        chunk.metadata["chunk_id"] = index
+
+    return chunks
+```
+
+Notice that we preserve the original document metadata. For citations, we also need a stable document_id, filename, page number, and chunk identifier.
+
+6.3 Embedding and vector storage
+
+app/rag/vector_store.py
+
+```python
+from langchain_community.vectorstores import FAISS
+from langchain_huggingface import (
+    HuggingFaceEmbeddings,
+)
+
+MODEL_NAME = (
+    "sentence-transformers/all-MiniLM-L6-v2"
+)
+
+embeddings = HuggingFaceEmbeddings(
+    model_name=MODEL_NAME
+)
+
+def create_vector_store(chunks, path):
+    store = FAISS.from_documents(
+        documents=chunks,
+        embedding=embeddings,
+    )
+
+    store.save_local(path)
+
+    return store
+
+def load_vector_store(path):
+    return FAISS.load_local(
+        path,
+        embeddings,
+        allow_dangerous_deserialization=True,
+    )
+```
+
+Install the additional integration if needed:
+
+```bash
+pip install langchain-huggingface
+```
+
+Important: FAISS local index loading uses Python deserialization in this configuration. Only load index files generated and controlled by your application. Do not load arbitrary user-supplied index files.
+
+For the advanced version, maintain separate vector indexes per user or tenant, with document-level access checks before retrieval.
+
+6.4 Retrieval
+
+app/rag/retrieval.py
+
+```python
+def retrieve_documents(
+    vector_store,
+    query: str,
+    k: int = 5,
+):
+    results = vector_store.similarity_search_with_score(
+        query,
+        k=k,
+    )
+
+    retrieved = []
+
+    for document, score in results:
+        retrieved.append({
+            "content": document.page_content,
+            "metadata": document.metadata,
+            "score": float(score),
+        })
+
+    return retrieved
+```
+
+FAISS similarity scores are not automatically calibrated relevance probabilities. Evaluate retrieval quality on a test dataset before deciding on a threshold.
+
+6.5 Citation-aware answer generation
+
+The retrieval result should preserve source information all the way into the final response.
+
+Example:
+
+```python
+def build_context(documents):
+    context = []
+
+    for item in documents:
+        metadata = item["metadata"]
+
+        context.append({
+            "text": item["content"],
+            "source": metadata.get("source"),
+            "page": metadata.get("page"),
+            "chunk_id": metadata.get("chunk_id"),
+        })
+
+    return context
+```
+
+Use a prompt that explicitly instructs the model to:
+
+- Answer from the supplied evidence.
+- Cite the source for each supported claim.
+- Never invent page numbers or source filenames.
+- Say when evidence is insufficient.
+- Separate retrieved facts from general knowledge.
+
+For the frontend, return structured citations:
+
+```json
+{
+  "answer": "The policy allows...",
+  "citations": [
+    {
+      "document_id": "doc_001",
+      "filename": "policy.pdf",
+      "page": 4,
+      "chunk_id": 12
+    }
+  ]
+}
+```
+
+The document metadata must come from your database, not from model-generated citation text.
+
+7. Implementing the Agentic RAG system
+
+This is where the project becomes more than a normal RAG chatbot.
+
+We will use a supervisor-based multi-agent architecture.
+
+7.1 Agent responsibilities
+
+| Agent | Responsibility |
+|---|---|
+| Supervisor | Understand intent and delegate work |
+| RAG Agent | Retrieve documents and produce grounded answers |
+| Web Agent | Search and summarize external information |
+| Tool Agent | Execute calculations and approved tools |
+| Memory Agent | Retrieve relevant conversation context |
+| Response Agent | Combine results into a final response |
+
+An important distinction: not every component needs to be an independent LLM agent. Use deterministic Python functions for simple operations, and reserve LLM-based agents for tasks that genuinely require reasoning.
+
+7.2 Agent workflow
+
+<CodeBlock language="mermaid" editable>
+flowchart TD
+    A[User Query] --> B[Supervisor Agent]
+    B --> C{Classify Intent}
+    C -->|Knowledge Question| D[RAG Agent]
+    C -->|Current Information| E[Web Research Agent]
+    C -->|Calculation or Action| F[Tool Agent]
+    C -->|Conversation Follow-up| G[Memory Agent]
+    D --> H[Response Synthesizer]
+    E --> H
+    F --> H
+    G --> H
+    H --> I[Validate Evidence]
+    I --> J[Final Response]
+    J --> K[Text and Speech Output]
+</CodeBlock>
+
+7.3 Define agent state
+
+app/agents/state.py
+
+```python
+from typing import TypedDict, Annotated
+
+from langgraph.graph.message import (
+    add_messages,
+)
+
+class AgentState(TypedDict):
+    messages: Annotated[list, add_messages]
+
+    user_query: str
+
+    intent: str
+
+    retrieved_documents: list
+
+    web_results: list
+
+    tool_results: list
+
+    citations: list
+
+    final_answer: str
+```
+
+7.4 Implement tools
+
+app/agents/tools.py
+
+```python
+from langchain_core.tools import tool
+
+@tool
+def calculator(expression: str) -> str:
+    """Evaluate a basic arithmetic expression."""
+
+    import ast
+    import operator
+
+    operations = {
+        ast.Add: operator.add,
+        ast.Sub: operator.sub,
+        ast.Mult: operator.mul,
+        ast.Div: operator.truediv,
+        ast.Pow: operator.pow,
+    }
+
+    def evaluate(node):
+        if isinstance(node, ast.Constant):
+            if type(node.value) not in (int, float):
+                raise ValueError("Invalid number")
+            return node.value
+
+        if isinstance(node, ast.BinOp):
+            operation = operations.get(type(node.op))
+
+            if operation is None:
+                raise ValueError("Unsupported operation")
+
+            return operation(
+                evaluate(node.left),
+                evaluate(node.right),
+            )
+
+        if isinstance(node, ast.UnaryOp):
+            if isinstance(node.op, ast.USub):
+                return -evaluate(node.operand)
+
+        raise ValueError("Invalid expression")
+
+    parsed = ast.parse(expression, mode="eval")
+
+    return str(evaluate(parsed.body))
+```
+
+In the complete version, add input-length limits, operation limits, division-by-zero handling, and numeric bounds.
+
+For web search, use a search-provider adapter. A self-hosted SearXNG instance is one option for avoiding a paid search API. Its deployment and hosting still consume resources.
+
+The web tool should return structured results:
+
+```python
+{
+    "query": "Latest RAG techniques",
+    "results": [
+        {
+            "title": "Research article",
+            "url": "https://example.com/article",
+            "snippet": "Relevant information..."
+        }
+    ]
+}
+```
+
+Keep the source URL and title alongside each result so the response agent can generate attributable citations.
+
+7.5 Implement LangGraph orchestration
+
+app/agents/graph.py
+
+```python
+from langgraph.graph import (
+    StateGraph,
+    START,
+    END,
+)
+
+from app.agents.state import AgentState
+
+def supervisor(state: AgentState):
+    query = state["user_query"]
+
+Replace this simple routing logic with
+structured LLM intent classification.
+    intent = classify_intent(query)
+
+    return {"intent": intent}
+
+def route_agent(state: AgentState):
+    intent = state["intent"]
+
+    routes = {
+        "rag": "rag",
+        "web": "web",
+        "tool": "tool",
+        "memory": "memory",
+    }
+
+    return routes.get(intent, "rag")
+
+def rag_agent(state: AgentState):
+Retrieve documents and create evidence.
+    documents = retrieve_documents_for_query(
+        state["user_query"]
+    )
+
+    return {
+        "retrieved_documents": documents
+    }
+
+def web_agent(state: AgentState):
+    results = search_web(
+        state["user_query"]
+    )
+
+    return {
+        "web_results": results
+    }
+
+def tool_agent(state: AgentState):
+    result = execute_selected_tool(
+        state["user_query"]
+    )
+
+    return {
+        "tool_results": [result]
+    }
+
+def memory_agent(state: AgentState):
+    history = retrieve_conversation_context(
+        state["user_query"]
+    )
+
+    return {
+        "messages": history
+    }
+
+def response_agent(state: AgentState):
+    answer, citations = synthesize_response(state)
+
+    return {
+        "final_answer": answer,
+        "citations": citations,
+    }
+
+builder = StateGraph(AgentState)
+
+builder.add_node("supervisor", supervisor)
+builder.add_node("rag", rag_agent)
+builder.add_node("web", web_agent)
+builder.add_node("tool", tool_agent)
+builder.add_node("memory", memory_agent)
+builder.add_node("response", response_agent)
+
+builder.add_edge(START, "supervisor")
+
+builder.add_conditional_edges(
+    "supervisor",
+    route_agent,
+    {
+        "rag": "rag",
+        "web": "web",
+        "tool": "tool",
+        "memory": "memory",
+    },
+)
+
+for node in ["rag", "web", "tool", "memory"]:
+    builder.add_edge(node, "response")
+
+builder.add_edge("response", END)
+
+graph = builder.compile()
+```
+
+This is the initial single-specialist routing implementation. The production version should also support multiple specialists being called for one query, for example:
+
+> "Compare my uploaded AWS architecture document with the latest AWS documentation."
+
+The supervisor would then call both the RAG and web agents, merge their results, and synthesize an answer with separate document and web citations.
+
+For that, use a fan-out/fan-in graph pattern or supervisor-controlled delegation with explicit state tracking.
+
+LangGraph provides graph execution, state persistence, and multi-agent patterns. Its SQLite checkpoint integration is useful for local development.
+
+8. Conversation memory
+
+We should implement two different types of memory.
+
+Short-term memory
+
+Maintains context within a conversation.
+
+Example:
+
+- User: Explain RAG.
+- Assistant: Explains RAG.
+- User: What are its limitations?
+
+The chatbot should understand that "its" refers to RAG.
+
+Long-term memory
+
+Stores useful user-approved preferences or information across conversations.
+
+For example:
+
+- Preferred answer language.
+- Preferred response length.
+- Frequently used document collections.
+
+Do not store the complete conversation indefinitely as long-term memory.
+
+Recommended implementation
+
+Use LangGraph SQLite checkpointing for short-term state and SQLite tables for conversation metadata and optional long-term memories.
+
+```python
+import sqlite3
+
+from langgraph.checkpoint.sqlite import (
+    SqliteSaver,
+)
+
+connection = sqlite3.connect(
+    "data/checkpoints.db",
+    check_same_thread=False,
+)
+
+checkpointer = SqliteSaver(connection)
+
+graph = builder.compile(
+    checkpointer=checkpointer
+)
+```
+
+Invoke the graph using a stable conversation thread ID:
+
+```python
+config = {
+    "configurable": {
+        "thread_id": "conversation_001"
+    }
+}
+
+result = graph.invoke(
+    {
+        "user_query": "Explain RAG",
+        "messages": [],
+        "intent": "",
+        "retrieved_documents": [],
+        "web_results": [],
+        "tool_results": [],
+        "citations": [],
+        "final_answer": "",
+    },
+    config=config,
+)
+```
+
+For asynchronous production operations, use the corresponding async checkpointer and avoid blocking the FastAPI event loop.
+
+9. Speech-to-Text implementation
+
+Now we add voice input.
+
+9.1 Install Faster-Whisper
+
+```bash
+pip install faster-whisper
+```
+
+9.2 Implement transcription
+
+app/speech/stt.py
+
+```python
+from faster_whisper import WhisperModel
+
+class SpeechToText:
+
+    def init(self):
+        self.model = WhisperModel(
+            "base",
+            device="cpu",
+            compute_type="int8",
+        )
+
+    def transcribe(self, audio_path: str):
+
+        segments, info = self.model.transcribe(
+            audio_path,
+            beam_size=5,
+        )
+
+        text = " ".join(
+            segment.text.strip()
+            for segment in segments
+        )
+
+        return {
+            "text": text,
+            "language": info.language,
+            "language_probability":
+                info.language_probability,
+        }
+
+stt = SpeechToText()
+```
+
+The model should be initialized once when the application starts, not on every request.
+
+9.3 FastAPI endpoint
+
+app/api/speech.py
+
+```python
+from fastapi import APIRouter, UploadFile, File
+import tempfile
+import os
+
+from app.speech.stt import stt
+
+router = APIRouter()
+
+@router.post("/transcribe")
+async def transcribe_audio(
+    file: UploadFile = File(...)
+):
+    suffix = os.path.splitext(
+        file.filename or ""
+    )[1]
+
+    with tempfile.NamedTemporaryFile(
+        suffix=suffix,
+        delete=False,
+    ) as temp:
+        temp.write(await file.read())
+        audio_path = temp.name
+
+    try:
+        result = stt.transcribe(audio_path)
+        return result
+
+    finally:
+        os.unlink(audio_path)
+```
+
+For production, validate MIME types and audio duration, limit uploads, and process inference in a worker thread or separate process so that it does not block asynchronous requests.
+
+10. Text-to-Speech implementation
+
+For this project, I recommend Kokoro as the initial TTS engine.
+
+It provides local speech synthesis and supports multiple voices. The Python integration can be used without a paid hosted speech API.
+
+10.1 Install
+
+```bash
+pip install kokoro soundfile
+```
+
+Install the required audio/model dependencies according to the chosen platform and Kokoro package version.
+
+10.2 Generate audio
+
+app/speech/tts.py
+
+```python
+import soundfile as sf
+from kokoro import KPipeline
+
+class TextToSpeech:
+
+    def init(self):
+        self.pipeline = KPipeline(
+            lang_code="a"
+        )
+
+    def generate(
+        self,
+        text: str,
+        output_path: str,
+        voice: str = "af_heart",
+    ):
+        generator = self.pipeline(
+            text,
+            voice=voice,
+        )
+
+        audio_segments = []
+
+        for _, _, audio in generator:
+            audio_segments.append(audio)
+
+        import numpy as np
+
+        audio = np.concatenate(audio_segments)
+
+        sf.write(
+            output_path,
+            audio,
+            24000,
+        )
+
+        return output_path
+```
+
+For the initial implementation, generate a complete WAV file. In the advanced implementation, generate and send sentence-level audio segments instead of waiting for the entire response.
+
+The exact Kokoro package and model version should be pinned after verifying the installation on your machine.
+
+11. Real-time streaming architecture
+
+This is one of the most important parts of the project.
+
+A basic implementation would work like this:
+
+1. User records audio.
+2. Audio is uploaded.
+3. Whisper transcribes the audio.
+4. LangGraph processes the question.
+5. LLM generates a response.
+6. Kokoro generates speech.
+7. Browser plays the audio.
+
+However, this introduces unnecessary latency because the user must wait for the entire response.
+
+We want incremental processing.
+
+Streaming workflow
+
+<CodeBlock language="mermaid" editable>
+sequenceDiagram
+    participant U as User
+    participant R as React
+    participant F as FastAPI
+    participant W as Whisper
+    participant A as LangGraph
+    participant L as LLM
+    participant T as Kokoro
+
+    U->>R: Speak
+    R->>F: Send audio
+    F->>W: Transcribe
+    W-->>F: Text transcript
+    F->>A: Execute graph
+    A->>L: Generate response
+    L-->>A: Text chunks
+    A-->>F: Stream text
+    F->>T: Generate speech segments
+    T-->>F: Audio segments
+    F-->>R: Text + audio chunks
+    R-->>U: Display and play
+</CodeBlock>
+
+11.1 Streaming text from the graph
+
+LangGraph supports streaming intermediate updates and LLM message chunks. We can use its messages stream mode for generated tokens.
+
+Conceptually:
+
+```python
+async for message, metadata in graph.astream(
+    inputs,
+    config=config,
+    stream_mode="messages",
+):
+    if message.content:
+        yield message.content
+```
+
+In the full implementation, filter out internal agent messages and tool-call payloads. Only send approved user-facing response content to the browser.
+
+11.2 WebSocket endpoint
+
+app/api/websocket.py
+
+```python
+from fastapi import APIRouter, WebSocket
+import json
+
+router = APIRouter()
+
+@router.websocket("/ws/chat/{thread_id}")
+async def chat_stream(
+    websocket: WebSocket,
+    thread_id: str,
+):
+    await websocket.accept()
+
+    try:
+        while True:
+            data = await websocket.receive_text()
+
+            request = json.loads(data)
+
+            query = request["message"]
+
+            config = {
+                "configurable": {
+                    "thread_id": thread_id
+                }
+            }
+
+            async for message, metadata in graph.astream(
+                create_initial_state(query),
+                config=config,
+                stream_mode="messages",
+            ):
+                if message.content:
+                    await websocket.send_json({
+                        "type": "text_delta",
+                        "content": message.content,
+                    })
+
+            await websocket.send_json({
+                "type": "response_complete"
+            })
+
+    except Exception:
+        await websocket.close()
+```
+
+This is the text-streaming foundation, not yet the complete voice-streaming implementation. The next iteration will add an audio-generation queue and send binary audio frames over the WebSocket, alongside text events.
+
+For a robust implementation, also add cancellation, per-connection state, backpressure, heartbeat handling, and an explicit end-of-turn event.
+
+12. React frontend implementation
+
+We'll build a modern chat interface with voice controls, document management, source citations, and conversation history.
+
+12.1 Frontend setup
+
+```bash
+cd ../frontend
+
+npm create vite@latest . -- --template react-ts
+
+npm install
+npm install axios
+npm install lucide-react
+npm install react-markdown
+npm install remark-gfm
+npm install zustand
+```
+
+Recommended folder structure:
+
+```text
+frontend/src/
+│
+├── components/
+│   ├── ChatWindow.tsx
+│   ├── ChatMessage.tsx
+│   ├── VoiceRecorder.tsx
+│   ├── AudioPlayer.tsx
+│   ├── CitationCard.tsx
+│   ├── DocumentUploader.tsx
+│   ├── AgentStatus.tsx
+│   └── Sidebar.tsx
+│
+├── hooks/
+│   ├── useVoiceRecorder.ts
+│   ├── useWebSocket.ts
+│   └── useAudioPlayer.ts
+│
+├── services/
+│   ├── api.ts
+│   └── websocket.ts
+│
+├── store/
+│   └── chatStore.ts
+│
+├── types/
+│   └── chat.ts
+│
+└── App.tsx
+```
+
+12.2 Main interface design
+
+<icon name="bot" color="#60A5FA" size="xl"/>
+Voice Agentic Assistant
+
+Online
+
+RAG · Web Research · Voice · AI Agents
+
+Hi! I can search your uploaded documents, research the web, perform calculations, and answer using voice.
+
+Explain the RAG architecture in my uploaded document.
+
+The document describes a retrieval-augmented generation architecture with three major stages:
+
+1. Document ingestion.
+2. Vector-based retrieval.
+3. Context-aware response generation.
+
+Sources
+
+<icon name="file-pdf" color="danger"/>
+
+rag-architecture.pdf · Page 4
+
+<icon name="file-text" color="secondary"/>
+
+rag-notes.md · Section 2
+
+<icon name="volume-2" size="sm"/>
+
+Audio response ready · 0:08
+
+<icon name="play-circle" size="lg"/>
+
+Ask anything...
+
+<icon name="mic"/>
+
+<icon name="arrow-up"/>
+
+Knowledge Base · 3 documents
+
+Voice enabled
+<caption>Illustrative layout of the React application.</caption>
+
+12.3 Voice recording component
+
+VoiceRecorder.tsx
+
+```tsx
+import { useState } from "react";
+
+interface Props {
+  onAudioReady: (audio: Blob) => void;
+}
+
+export default function VoiceRecorder({
+  onAudioReady,
+}: Props) {
+  const [recording, setRecording] = useState(false);
+
+  let recorder: MediaRecorder | null = null;
+
+  const startRecording = async () => {
+    const stream =
+      await navigator.mediaDevices.getUserMedia({
+        audio: true,
+      });
+
+    recorder = new MediaRecorder(stream);
+
+    const chunks: BlobPart[] = [];
+
+    recorder.ondataavailable = (event) => {
+      chunks.push(event.data);
+    };
+
+    recorder.onstop = () => {
+      const audio = new Blob(chunks, {
+        type: recorder?.mimeType || "audio/webm",
+      });
+
+      onAudioReady(audio);
+
+      stream.getTracks().forEach((track) => track.stop());
+    };
+
+    recorder.start();
+    setRecording(true);
+  };
+
+  const stopRecording = () => {
+    recorder?.stop();
+    setRecording(false);
+  };
+
+  return (
+    <button
+      onClick={
+        recording ? stopRecording : startRecording
+      }
+    >
+      {recording ? "Stop Recording" : "Start Recording"}
+    </button>
+  );
+}
+```
+
+For the real application, move the recorder instance into a React useRef. A local variable will not reliably survive React re-renders.
+
+12.4 WebSocket client
+
+services/websocket.ts
+
+```typescript
+export function connectChat(
+  threadId: string,
+  onMessage: (data: any) => void
+) {
+  const socket = new WebSocket(
+    ws://localhost:8000/ws/chat/${threadId}
+  );
+
+  socket.onmessage = (event) => {
+    onMessage(JSON.parse(event.data));
+  };
+
+  socket.onerror = (error) => {
+    console.error("WebSocket error", error);
+  };
+
+  return socket;
+}
+```
+
+The frontend should handle these event types:
+
+| Event | Frontend behavior |
+|---|---|
+| transcript | Display recognized speech |
+| agent_status | Show current agent |
+| text_delta | Append generated text |
+| citation | Add source references |
+| audio_chunk | Queue audio for playback |
+| response_complete | Mark response as complete |
+| error | Display an error message |
+
+12.5 Important audio streaming design
+
+Do not generate one large WAV file for every response if the objective is real-time speech.
+
+Instead:
+
+1. Stream LLM text.
+2. Buffer text until a sentence boundary.
+3. Send each sentence to Kokoro.
+4. Generate audio segments.
+5. Stream audio chunks to React.
+6. Queue chunks in playback order.
+
+For the first version, use sentence-level WAV segments encoded as base64 JSON events. Later, optimize transport using binary WebSocket frames with metadata events describing sequence number, sample rate, and format.
+
+For playback, use the Web Audio API with an AudioContext and a scheduling queue. This gives more control than repeatedly creating separate HTML audio elements.
+
+Key design consideration: Text streaming and audio streaming should not block one another. Use bounded producer-consumer queues so a slow TTS engine does not cause unlimited memory growth.
+
+13. FastAPI application entry point
+
+app/main.py
+
+```python
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.api import (
+    chat,
+    documents,
+    speech,
+    websocket,
+)
+
+app = FastAPI(
+    title="Voice Agentic RAG API",
+    version="1.0.0",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173"
+    ],
+    allow_credentials=True,
+    allow_methods=[""],
+    allow_headers=[""],
+)
+
+app.include_router(
+    chat.router,
+    prefix="/api/chat",
+)
+
+app.include_router(
+    documents.router,
+    prefix="/api/documents",
+)
+
+app.include_router(
+    speech.router,
+    prefix="/api/speech",
+)
+
+app.include_router(
+    websocket.router,
+)
+
+@app.get("/health")
+async def health():
+    return {
+        "status": "healthy",
+        "application": "Voice Agentic RAG",
+    }
+```
+
+Run the backend:
+
+```bash
+uvicorn app.main:app --reload --port 8000
+```
+
+Run the frontend:
+
+```bash
+npm run dev
+```
+
+At this point, you should have the foundation for a working full-stack application.
+
+14. Deployment architecture
+
+For the first version, I recommend local deployment. After testing, deploy the frontend and backend separately.
+
+Deployment topology
+
+React application
+
+Static frontend hosting
+
+<icon name="arrow-down" color="secondary"/>
+
+HTTPS / WSS
+
+FastAPI application
+
+REST API + WebSocket
+
+-item border radius="md" padding={2}>
+Worker
+
+STT / TTS / ingestion
+
+-item>
+
+-item border radius="md" padding={2}>
+Agent runtime
+
+LangGraph / LLM
+
+-item>
+
+-item border radius="md" padding={2}>
+Persistent storage
+
+PostgreSQL / SQLite
+
+-item>
+
+-item border radius="md" padding={2}>
+Vector storage
+
+FAISS / persistent volume
+
+-item>
+
+Deployment options
+
+| Layer | Initial choice | Alternative |
+|---|---|---|
+| React | Vercel / Cloudflare Pages | Self-hosted Nginx |
+| FastAPI | Local Docker | Railway / Render |
+| LLM | Groq / Gemini | Ollama on your own machine |
+| Database | SQLite | PostgreSQL |
+| Vector storage | FAISS volume | Qdrant |
+| Speech models | Backend machine | Dedicated inference worker |
+
+For zero-cost deployment, hosting a frontend may be free, but persistent storage, backend compute, and continuous speech inference are harder to obtain reliably at no cost.
+
+My recommendation is to keep speech inference on your own computer initially, and use free hosted LLM inference. That avoids trying to run Whisper and Kokoro on a small free hosting instance.
+
+14.1 Docker configuration
+
+backend/Dockerfile
+
+```dockerfile
+FROM python:3.11-slim
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y \
+    ffmpeg \
+    libsndfile1 \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt .
+
+RUN pip install --no-cache-dir \
+    -r requirements.txt
+
+COPY app ./app
+
+RUN mkdir -p data/uploads vector_store
+
+EXPOSE 8000
+
+CMD [
+    "uvicorn",
+    "app.main:app",
+    "--host", "0.0.0.0",
+    "--port", "8000"
+]
+```
+
+This is a starting container. For an optimized production image, separate CPU and GPU dependencies, use a non-root user, pin dependency versions, and mount persistent storage.
+
+14.2 Docker Compose
+
+At the start, use separate backend and frontend containers. Add PostgreSQL and a worker when the application needs them.
+
+```yaml
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./backend/.env
+    volumes:
+      - ./backend/data:/app/data
+      - ./backend/vector_store:/app/vector_store
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+```
+
+For production, use Nginx as a reverse proxy and route both the frontend API requests and WebSocket connections through the same domain.
+
+15. Security and production engineering
+
+An advanced project should not stop at working features. We should also implement production-oriented safeguards.
+
+| Area | Implementation |
+|---|---|
+| Authentication | JWT access and refresh tokens |
+| Authorization | User-specific document access |
+| Upload security | File type, size and content validation |
+| API security | Rate limiting |
+| WebSocket security | Authenticate connection and validate origin |
+| Tool security | Explicit tool allowlists |
+| Prompt injection | Treat documents and web content as untrusted data |
+| Secrets | Environment variables |
+| Data persistence | PostgreSQL / SQLite |
+| Error handling | Centralized exception handlers |
+| Observability | Structured logs and Langfuse |
+| Background processing | Separate worker for ingestion and audio |
+
+Important security rules
+
+1. A user must never retrieve another user's documents.
+2. An LLM should not be allowed to execute arbitrary Python or shell commands.
+3. Web search results and uploaded documents must be treated as untrusted content.
+4. Tool execution should be validated independently of LLM decisions.
+5. API keys must never reach the React frontend.
+6. Long-running STT and TTS inference should not block the main API event loop.
+7. Store document ownership, deletion status, and indexing status in a database.
+
+For production, I would also implement a document lifecycle:
+
+UPLOADED → PROCESSING → INDEXED → FAILED / DELETED
+
+This makes document management and re-indexing much easier.
+
+16. Testing and evaluation
+
+We should evaluate each subsystem independently.
+
+RAG evaluation
+
+| Metric | What it measures |
+|---|---|
+| Recall@K | Whether relevant documents are retrieved |
+| Precision@K | Whether retrieved documents are relevant |
+| MRR | Position of the first relevant result |
+| Faithfulness | Whether answers are supported by evidence |
+| Citation accuracy | Whether citations point to correct sources |
+| Context relevance | Whether retrieved context is useful |
+
+Agent evaluation
+
+- Did the supervisor choose the correct agent?
+- Did the agent select the correct tool?
+- Were tools called with valid arguments?
+- Did the workflow recover from failures?
+- Were unnecessary tool calls avoided?
+- Did the final answer correctly combine multiple agents' findings?
+
+Speech evaluation
+
+| Metric | What to measure |
+|---|---|
+| Word Error Rate | STT transcription quality |
+| Time to First Text | Time until first response text |
+| Time to First Audio | Time until first playable speech |
+| Audio completion | Whether all audio segments play |
+| Interruption latency | Time taken to stop playback |
+| Real-time factor | Processing time relative to audio duration |
+
+Suggested test scenarios
+
+1. Upload a PDF and ask a question about page 5.
+2. Ask a follow-up question without repeating the subject.
+3. Ask a question that requires web research.
+4. Ask for a calculation.
+5. Ask a question requiring both document retrieval and web research.
+6. Upload two documents containing conflicting information.
+7. Ask something that is not present in the documents.
+8. Speak a question in English.
+9. Interrupt the assistant while it is speaking.
+10. Disconnect the network while a response is streaming.
+
+The system should be able to explain when it lacks sufficient evidence rather than inventing an answer.
+
+17. Recommended development timeline
+
+For an advanced implementation, I would allocate approximately 7–9 weeks of part-time development.
+
+| Week | Main focus | Expected result |
+|---|---|---|
+| 1 | Foundation + LLM | Working text chatbot |
+| 2 | RAG ingestion + retrieval | Document Q&A |
+| 3 | Citations + retrieval evaluation | Grounded RAG |
+| 4 | LangGraph + agent tools | Agentic chatbot |
+| 5 | Multi-agent + memory | Stateful assistant |
+| 6 | STT + TTS | Voice-enabled chatbot |
+| 7 | Streaming + React integration | Real-time voice interaction |
+| 8 | Security + evaluation | Production-oriented application |
+| 9 | Docker + deployment + optimization | Deployable project |
+
+The actual duration will depend on hardware, audio model integration, and how much time you spend tuning retrieval and streaming.
+
+18. Final technology stack
+
+Here is the consolidated stack I would use.
+
+Technology blueprint
+
+Frontend
+
+React
+
+TypeScript
+
+Vite
+
+Web Audio API
+
+WebSocket
+
+Backend
+
+Python 3.11
+
+FastAPI
+
+SQLAlchemy
+
+WebSockets
+
+LLM and agents
+
+Groq
+
+Gemini
+
+Ollama
+
+LangChain
+
+LangGraph
+
+RAG
+
+PyMuPDF
+
+Sentence Transformers
+
+FAISS
+
+CrossEncoder
+
+Speech
+
+Faster-Whisper
+
+Kokoro TTS
+
+FFmpeg
+
+Persistence and deployment
+
+SQLite
+
+PostgreSQL
+
+Docker
+
+Langfuse
+
+19. Important documentation and resources
+
+These are the main resources to keep handy while implementing:
+
+| Technology | Documentation |
+|---|---|
+| LangGraph | <Link url="https://docs.langchain.com/oss/python/langgraph/overview" title="Official documentation"/> |
+| LangChain | <Link url="https://docs.langchain.com/oss/python/langchain/overview" title="Official documentation"/> |
+| Groq | <Link url="https://console.groq.com/docs/overview" title="API documentation"/> |
+| Gemini | <Link url="https://ai.google.dev/gemini-api/docs" title="API documentation"/> |
+| Faster-Whisper | <Link url="https://github.com/SYSTRAN/faster-whisper" title="GitHub"/> |
+| Kokoro | <Link url="https://github.com/hexgrad/kokoro" title="GitHub"/> |
+| FAISS | <Link url="https://github.com/facebookresearch/faiss" title="GitHub"/> |
+| FastAPI | <Link url="https://fastapi.tiangolo.com/" title="Documentation"/> |
+| React | <Link url="https://react.dev/" title="Documentation"/> |
+| Gemini pricing | <Link url="https://ai.google.dev/gemini-api/docs/pricing" title="Current pricing and free-tier details"/> |
+
+Free-tier note: Google's current pricing documentation lists free-tier access for selected models, but model availability and quotas differ. Its documentation also notes that free-tier content may be used to improve products. Keep API usage within the provider's current limits.
+
+20. How I recommend we build it
+
+I would avoid implementing all these components simultaneously. That makes debugging difficult, particularly when LLM, agent orchestration, vector retrieval, and audio processing interact.
+
+Instead, we'll follow this implementation order:
+
+Project milestones
+
+Milestone 1
+
+Functional AI chatbot
+
+React + FastAPI + Groq/Gemini + streaming text.
+
+Milestone 2
+
+Knowledge-enabled chatbot
+
+Document ingestion + embeddings + FAISS + citations.
+
+Milestone 3
+
+Agentic intelligence
+
+LangGraph + supervisor + specialist agents + tools.
+
+Milestone 4
+
+Voice capabilities
+
+Faster-Whisper + Kokoro + audio recording and playback.
+
+Milestone 5
+
+Real-time experience
+
+WebSocket + incremental TTS + interruptions.
+
+Milestone 6
+
+Production readiness
+
+Security + evaluation + observability + Docker.
+
+21. Before we start: hardware requirements
+
+There is one important detail I want to establish before choosing the model sizes and speech configurations.
+
+{@body const [os,setOs] = DIL.useState("linux")}
+{@body const [ram,setRam] = DIL.useState("16")}
+{@body const [gpu,setGpu] = DIL.useState("none")}
+{@body const [goal,setGoal] = DIL.useState("local-dev")}
+
+Tell me about your development machine.
+<form gap={3} onSubmit={()=>GenUI.issueNewTurn("My development hardware: OS: "+os+", RAM: "+ram+", GPU: "+gpu+", deployment goal: "+goal+". Recommend exact Whisper/Kokoro configurations, Ollama model sizes, dependency setup, and begin Milestone 1 with a step-by-step implementation.")}>
+
+<label>Operating system</label>
+<radio-group direction="col" value={os} onChange={setOs}>
+<radio value="linux">Linux (Ubuntu / Debian)</radio>
+<radio value="windows">Windows</radio>
+<radio value="macos">macOS</radio>
+</radio-group>
+
+<label>Available RAM</label>
+<radio-group direction="col" value={ram} onChange={setRam}>
+<radio value="8">8 GB</radio>
+<radio value="16">16 GB</radio>
+<radio value="32">32 GB</radio>
+<radio value="64">64 GB or more</radio>
+</radio-group>
+
+<label>GPU</label>
+<radio-group direction="col" value={gpu} onChange={setGpu}>
+<radio value="none">No dedicated GPU / CPU only</radio>
+<radio value="nvidia-4gb">NVIDIA 4–8 GB VRAM</radio>
+<radio value="nvidia-8gb">NVIDIA 8–12 GB VRAM</radio>
+<radio value="nvidia-16gb">NVIDIA 16 GB+ VRAM</radio>
+<radio value="apple">Apple Silicon</radio>
+</radio-group>
+
+<label>Initial deployment goal</label>
+<radio-group direction="col" value={goal} onChange={setGoal}>
+<radio value="local-dev">Run everything locally</radio>
+<radio value="hybrid-cloud">Local speech models + cloud LLM APIs</radio>
+<radio value="cloud">Deploy everything to cloud</radio>
+</radio-group>
+
+<button submit block>Confirm hardware and start Milestone 1 <icon name="arrow-right" size="sm"/></button>
+</form>
+
+My recommendation is to start with Milestone 1: React + FastAPI + Groq/Gemini provider abstraction + streaming text generation. Once that works, we'll incrementally turn it into the complete Agentic RAG voice platform.
+
+[USER]  (Dec 9, 2026, 03:01 PM):
+My development hardware: OS: linux, RAM: 16, GPU: none, deployment goal: hybrid-cloud. Recommend exact Whisper/Kokoro configurations, Ollama model sizes, dependency setup, and begin Milestone 1 with a step-by-step implementation.
+
+[CHATGPT]  (Dec 9, 2026, 03:01 PM):
+Milestone 1: Build the AI Chatbot Foundation
+
+<badge color="success">Hardware configuration selected</badge> <badge color="info">Hybrid-cloud architecture</badge>
+
+Your development machine has 16 GB RAM, Linux, and no dedicated GPU. This is sufficient to build the complete application, including local speech recognition and speech synthesis, while delegating LLM inference to hosted APIs.
+
+I recommend not running a large local LLM alongside Whisper and Kokoro on this machine. Use Groq or Gemini for reasoning, and reserve your local resources for speech processing, embeddings, and application services.
+
+1. Hardware-specific architecture
+
+Your development environment
+
+-item background="surface-secondary" radius="md" padding={3}>
+<icon name="monitor" size="xl"/>
+Linux
+
+Development OS
+
+-item>
+
+-item background="surface-secondary" radius="md" padding={3}>
+<icon name="memory-stick" size="xl"/>
+16 GB
+
+System RAM
+
+-item>
+
+-item background="surface-secondary" radius="md" padding={3}>
+<icon name="cpu" size="xl"/>
+CPU inference
+
+No dedicated GPU
+
+-item>
+
+-item background="surface-secondary" radius="md" padding={3}>
+<icon name="cloud" size="xl"/>
+Hybrid cloud
+
+Hosted LLM + local speech
+
+-item>
+
+Recommended execution distribution
+
+Local machine
+
+Primary
+
+- React frontend
+- FastAPI backend
+- Faster-Whisper
+- Kokoro TTS
+- Sentence Transformers
+- FAISS
+- SQLite
+
+Cloud services
+
+On demand
+
+- Groq / Gemini LLM
+- Optional external web search
+- Optional hosted PostgreSQL
+
+2. Exact speech model configurations
+
+A. Speech-to-Text: Faster-Whisper
+
+Faster-Whisper
+
+Local speech recognition · CPU inference
+
+<Link url="https://github.com/SYSTRAN/faster-whisper" title="Official repository"/>
+</row>
+
+Use this configuration initially:
+
+| Parameter | Recommended value |
+|---|---|
+| Model | base |
+| Device | cpu |
+| Compute type | int8 |
+| CPU threads | 4 initially |
+| Worker count | 1 |
+| Beam size | 3 |
+| Language | Automatic initially |
+| VAD filtering | Enabled |
+
+Why base?
+
+- Smaller memory footprint than small or medium.
+- Reasonable transcription quality.
+- Suitable for testing voice interactions.
+- CPU-friendly.
+
+If you find transcription quality insufficient, test small with int8. Do not jump directly to medium on your 16 GB system.
+
+Installation:
+
+```bash
+pip install faster-whisper
+```
+
+Implementation:
+
+backend/app/speech/stt.py
+
+```python
+from faster_whisper import WhisperModel
+
+class SpeechToText:
+
+    def init(self):
+        self.model = WhisperModel(
+            "base",
+            device="cpu",
+            compute_type="int8",
+            cpu_threads=4,
+            num_workers=1,
+        )
+
+    def transcribe(self, audio_path: str):
+
+        segments, info = self.model.transcribe(
+            audio_path,
+            beam_size=3,
+            vad_filter=True,
+        )
+
+        text = " ".join(
+            segment.text.strip()
+            for segment in segments
+        )
+
+        return {
+            "text": text,
+            "language": info.language,
+            "language_probability":
+                info.language_probability,
+        }
+```
+
+One implementation detail: Faster-Whisper transcription is lazy. The segments must be iterated before the actual transcription completes. The code above does that correctly.
+
+B. Text-to-Speech: Kokoro
+
+<row align=start gap={3}>
+
+  Kokoro
+
+Local neural speech synthesis
+
+<Link url="https://github.com/hexgrad/kokoro" title="Official repository"/>
+</row>
+
+Recommended configuration:
+
+| Parameter | Value |
+|---|---|
+| Model | Kokoro 82M |
+| Device | CPU |
+| Precision | FP32 initially |
+| Voice | af_heart |
+| Language | American English |
+| Sample rate | 24 kHz |
+| Batch processing | Small batches |
+| Generation | Sentence-by-sentence |
+
+Why Kokoro?
+
+- Lightweight model compared with many larger neural TTS models.
+- Local inference.
+- Good natural-sounding voice output.
+- Suitable for incremental speech generation.
+
+Install:
+
+```bash
+pip install kokoro soundfile
+```
+
+Also install FFmpeg and the audio dependencies required by the project.
+
+My recommendation: Keep Faster-Whisper and Kokoro loaded as separate model services. Don't initialize both models on every API request.
+
+C. How to manage your 16 GB RAM
+
+Use this as an initial resource budget, not a measured benchmark:
+
+| Component | RAM planning allowance |
+|---|---:|
+| Linux + background services | 2–3 GB |
+| React + FastAPI | 0.5–1 GB |
+| Faster-Whisper base | 0.5–1.5 GB |
+| Kokoro | 0.5–1.5 GB |
+| Embeddings / FAISS | 0.5–2 GB |
+| Browser / development tools | 1–2 GB |
+| Available headroom | Remaining memory |
+
+Actual memory usage depends on model loading, document size, concurrency, and runtime libraries.
+
+For your first version:
+
+- One STT inference at a time.
+- One TTS generation at a time.
+- Avoid simultaneous model initialization.
+- Use a background inference executor.
+- Monitor RAM using htop.
+
+3. Ollama: local fallback model configuration
+
+<row align=start gap={3}>
+
+  Ollama
+
+Optional local inference provider
+
+<Link url="https://ollama.com/" title="Official website"/> · <Link url="https://ollama.com/library" title="Model library"/>
+
+You don't need Ollama for the primary architecture, but having a local fallback is useful when your internet connection or API quota is unavailable.
+
+I recommend this model ladder:
+
+Qwen 2.5 1.5B
+
+Recommended fallback
+
+~1 GB
+
+Approximate model download size
+
+- Lightweight CPU inference.
+- Basic conversation and summarization.
+- Suitable for local fallback and simple routing experiments.
+
+Llama 3.2 3B
+
+~2 GB
+
+Approximate model download size
+
+- Better option to experiment with local conversational inference.
+- More resource-intensive than 1.5B.
+- Test latency with Whisper and Kokoro running.
+
+Qwen 2.5 0.5B
+
+~400 MB
+
+Approximate model download size
+
+- Very lightweight.
+- Useful for testing basic intent classification.
+- Not my choice for final answer generation.
+
+Installation
+
+On Linux, install Ollama using its official installation instructions:
+
+<Link url="https://ollama.com/download/linux" title="Ollama Linux installation"/>
+
+Then:
+
+```bash
+ollama pull qwen2.5:1.5b
+
+ollama run qwen2.5:1.5b
+```
+
+For an optional stronger local model:
+
+```bash
+ollama pull llama3.2:3b
+```
+
+Check the loaded model:
+
+```bash
+ollama ps
+```
+
+Important: Don't keep both models loaded unnecessarily. With your hardware, I would use Ollama as an occasional fallback, not the default inference engine. The 1.5B model is also not a substitute for a stronger tool-calling model.
+
+4. Dependency setup: use separate environments
+
+One architectural decision will save you considerable debugging time: separate the application dependencies from the heavier ML dependencies.
+
+Use this structure:
+
+```text
+voice-agentic-rag/
+│
+├── backend/
+│   ├── .venv/
+│   ├── requirements/
+│   │   ├── base.txt
+│   │   ├── rag.txt
+│   │   └── speech.txt
+│   ├── app/
+│   └── .env
+│
+├── frontend/
+│
+├── models/
+│
+├── storage/
+│
+└── docker-compose.yml
+```
+
+4.1 Install Linux system dependencies
+
+For Ubuntu/Debian:
+
+```bash
+sudo apt update
+
+sudo apt install -y \
+    python3.11 \
+    python3.11-venv \
+    python3-pip \
+    ffmpeg \
+    espeak-ng \
+    build-essential \
+    cmake \
+    libsndfile1 \
+    libsndfile1-dev \
+    git \
+    curl
+```
+
+Check:
+
+```bash
+python3.11 --version
+ffmpeg -version
+espeak-ng --version
+```
+
+4.2 Create the Python environment
+
+```bash
+mkdir -p voice-agentic-rag/backend
+cd voice-agentic-rag/backend
+
+python3.11 -m venv .venv
+
+source .venv/bin/activate
+
+python -m pip install --upgrade pip
+```
+
+I would also install uv as a dependency manager later, but ordinary pip and virtual environments are sufficient for the first milestone.
+
+4.3 Install Milestone 1 dependencies
+
+Create requirements/base.txt:
+
+```text
+fastapi
+uvicorn[standard]
+pydantic
+pydantic-settings
+python-dotenv
+
+openai
+httpx
+
+pytest
+pytest-asyncio
+```
+
+Install:
+
+```bash
+pip install -r requirements/base.txt
+```
+
+Why the openai package?
+
+Groq exposes an OpenAI-compatible API, so we can use the same client interface and change the provider configuration without rewriting the chat service.
+
+Groq API reference: <Link url="https://console.groq.com/docs/api-reference" title="Official API documentation"/>.
+
+4.4 Install future RAG dependencies separately
+
+Create requirements/rag.txt:
+
+```text
+langchain
+langchain-core
+langchain-community
+langchain-text-splitters
+langchain-huggingface
+langchain-groq
+
+langgraph
+langgraph-checkpoint-sqlite
+
+sentence-transformers
+faiss-cpu
+
+pymupdf
+python-docx
+```
+
+Later:
+
+```bash
+pip install -r requirements/rag.txt
+```
+
+4.5 Install speech dependencies separately
+
+Create requirements/speech.txt:
+
+```text
+faster-whisper
+kokoro>=0.9.4
+soundfile
+numpy
+```
+
+Install:
+
+```bash
+pip install -r requirements/speech.txt
+```
+
+The official Kokoro Python example uses KPipeline, with the kokoro package and soundfile; espeak-ng supplies the required phonemization dependency in the standard setup.
+
+For your CPU-only machine, I would initially use the standard Kokoro PyTorch pipeline. A CPU-quantized LiteRT variant is another option to evaluate later, but it requires a different inference integration.
+
+5. Milestone 1: React + FastAPI + Groq
+
+<badge color="success">Starting implementation</badge>
+
+Our first objective is deliberately narrow:
+
+Build a working streaming text chatbot with a provider abstraction.
+
+We will not introduce LangGraph, vector databases, Whisper, or Kokoro yet. Those belong to subsequent milestones.
+
+What we will finish
+
+- React chat interface.
+- FastAPI backend.
+- Groq integration.
+- Gemini integration point.
+- Streaming responses.
+- Environment-based configuration.
+- Health check.
+- Basic error handling.
+- First integration test.
+
+Step 1: Create the project
+
+From your Linux terminal:
+
+```bash
+mkdir voice-agentic-rag
+cd voice-agentic-rag
+
+mkdir -p backend/app/{api,core,schemas,services}
+mkdir -p backend/tests
+mkdir -p backend/requirements
+
+mkdir -p frontend
+mkdir -p storage/{uploads,vectors}
+```
+
+Your initial structure:
+
+```text
+voice-agentic-rag/
+│
+├── backend/
+│   ├── app/
+│   │   ├── api/
+│   │   ├── core/
+│   │   ├── schemas/
+│   │   ├── services/
+│   │   └── main.py
+│   │
+│   ├── tests/
+│   ├── requirements/
+│   └── .env
+│
+├── frontend/
+│
+└── storage/
+```
+
+Step 2: Get your Groq API key
+
+1. Open <Link url="https://console.groq.com/" title="Groq Console"/>.
+2. Create or access your account.
+3. Open the API keys section.
+4. Generate an API key.
+5. Store it in your backend .env.
+
+Do not put this key in React.
+
+For Gemini, you can obtain a key from <Link url="https://aistudio.google.com/" title="Google AI Studio"/> and configure it later.
+
+Step 3: Configure environment variables
+
+Create backend/.env:
+
+```env
+APP_NAME=Voice Agentic RAG
+APP_ENV=development
+
+API_PREFIX=/api
+
+LLM_PROVIDER=groq
+
+GROQ_API_KEY=your_groq_api_key
+GROQ_MODEL=your_current_supported_model_id
+
+GEMINI_API_KEY=
+GEMINI_MODEL=
+
+LLM_TEMPERATURE=0.3
+LLM_MAX_TOKENS=1024
+
+FRONTEND_ORIGIN=http://localhost:5173
+```
+
+The model ID is intentionally configurable. Select a currently available model with streaming chat-completion support in your provider console rather than relying on an old hardcoded model name.
+
+Create backend/.gitignore:
+
+```gitignore
+.venv/
+.env
+pycache/
+.pytest_cache/
+.pyc
+```
+
+Step 4: Implement configuration management
+
+Create backend/app/core/config.py:
+
+```python
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+class Settings(BaseSettings):
+
+    app_name: str = "Voice Agentic RAG"
+
+    app_env: str = "development"
+
+    api_prefix: str = "/api"
+
+    llm_provider: str = "groq"
+
+    groq_api_key: str = ""
+
+    groq_model: str = ""
+
+    llm_temperature: float = 0.3
+
+    llm_max_tokens: int = 1024
+
+    frontend_origin: str = "http://localhost:5173"
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+settings = Settings()
+```
+
+This gives us centralized configuration instead of reading environment variables throughout the application.
+
+Step 5: Create the LLM provider factory
+
+Create backend/app/core/llm_factory.py:
+
+```python
+from openai import AsyncOpenAI
+
+from app.core.config import settings
+
+def get_llm_client():
+
+    provider = settings.llm_provider.lower()
+
+    if provider == "groq":
+
+        if not settings.groq_api_key:
+            raise ValueError("GROQ_API_KEY is missing")
+
+        return AsyncOpenAI(
+            api_key=settings.groq_api_key,
+            base_url="https://api.groq.com/openai/v1",
+        )
+
+    raise ValueError(
+        f"Unsupported LLM provider: {provider}"
+    )
+
+def get_model_name():
+
+    if settings.llm_provider.lower() == "groq":
+        return settings.groq_model
+
+    raise ValueError("Unsupported LLM provider")
+```
+
+Why are we doing this?
+
+Imagine that tomorrow you want to switch from Groq to Gemini.
+
+Without an abstraction, you might have provider-specific code inside your chat API, agent, and RAG implementation.
+
+With this architecture, provider-specific implementation stays inside the provider layer.
+
+For Milestone 1, we will complete the Groq adapter. Gemini and Ollama adapters will be added in Milestone 2 as additional providers, with the same interface.
+
+Step 6: Define request and response schemas
+
+Create backend/app/schemas/chat.py:
+
+```python
+from pydantic import BaseModel, Field
+
+class ChatRequest(BaseModel):
+
+    message: str = Field(
+        min_length=1,
+        max_length=10000,
+    )
+
+    conversation_id: str | None = None
+
+class ChatResponse(BaseModel):
+
+    answer: str
+
+    conversation_id: str
+```
+
+We will later extend this schema with citations, agent status, audio metadata, and retrieved documents.
+
+Step 7: Implement the streaming chat service
+
+Create backend/app/services/chat_service.py:
+
+```python
+from collections.abc import AsyncIterator
+
+from openai import AsyncOpenAI
+
+from app.core.llm_factory import (
+    get_llm_client,
+    get_model_name,
+)
+
+from app.core.config import settings
+
+class ChatService:
+
+    def init(self):
+        self.client: AsyncOpenAI = get_llm_client()
+
+        self.model = get_model_name()
+
+    async def stream_response(
+        self,
+        message: str,
+    ) -> AsyncIterator[str]:
+
+        stream = await self.client.chat.completions.create(
+            model=self.model,
+
+            messages=[
+                {
+                    "role": "system",
+                    "content": (
+                        "You are a helpful AI assistant. "
+                        "Answer clearly and accurately."
+                    ),
+                },
+                {
+                    "role": "user",
+                    "content": message,
+                },
+            ],
+
+            temperature=settings.llm_temperature,
+
+            max_tokens=settings.llm_max_tokens,
+
+            stream=True,
+        )
+
+        async for chunk in stream:
+
+            if not chunk.choices:
+                continue
+
+            content = (
+                chunk.choices[0].delta.content
+            )
+
+            if content:
+                yield content
+
+chat_service = ChatService()
+```
+
+Notice that we are using AsyncOpenAI.
+
+This is important because FastAPI supports asynchronous operations. We don't want to block the main event loop while waiting for the hosted LLM response.
+
+Also, the API key is used only in the backend.
+
+Step 8: Implement the streaming API
+
+Create backend/app/api/chat.py:
+
+```python
+import json
+import uuid
+
+from fastapi import APIRouter, HTTPException
+from fastapi.responses import StreamingResponse
+
+from app.schemas.chat import ChatRequest
+from app.services.chat_service import chat_service
+
+router = APIRouter()
+
+@router.post("/stream")
+async def stream_chat(request: ChatRequest):
+
+    conversation_id = (
+        request.conversation_id or str(uuid.uuid4())
+    )
+
+    async def event_generator():
+
+        try:
+            yield (
+                "event: conversation\n"
+                f"data: {json.dumps({'conversation_id': conversation_id})}\n\n"
+            )
+
+            async for token in chat_service.stream_response(
+                request.message
+            ):
+
+                payload = json.dumps({
+                    "content": token
+                })
+
+                yield f"data: {payload}\n\n"
+
+            yield "event: complete\ndata: {}\n\n"
+
+        except Exception as exc:
+
+Log the detailed exception on the server.
+            yield (
+                "event: error\n"
+                - f"data: {json.dumps({'message': 'Response generation failed'})}\n\n"
+            )
+
+    return StreamingResponse(
+        event_generator(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "X-Accel-Buffering": "no",
+        },
+    )
+```
+
+We are using Server-Sent Events (SSE) for text streaming in Milestone 1.
+
+Why SSE rather than WebSockets?
+
+- Our initial communication is mostly one-way: server to client.
+- SSE is simpler to implement and debug.
+- It works naturally with HTTP streaming.
+- We can introduce WebSockets when we implement interactive voice streaming.
+
+The backend is now capable of returning generated text incrementally.
+
+Step 9: Configure the FastAPI application
+
+Create backend/app/main.py:
+
+```python
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.api import chat
+from app.core.config import settings
+
+app = FastAPI(
+    title=settings.app_name,
+    version="0.1.0",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+
+    allow_origins=[
+        settings.frontend_origin
+    ],
+
+    allow_credentials=True,
+
+    allow_methods=["GET", "POST"],
+
+    allow_headers=[""],
+)
+
+app.include_router(
+    chat.router,
+    prefix=f"{settings.api_prefix}/chat",
+    tags=["Chat"],
+)
+
+@app.get("/health")
+async def health():
+
+    return {
+        "status": "healthy",
+        "application": settings.app_name,
+    }
+```
+
+Create empty init.py files inside the Python package directories:
+
+```bash
+touch app/init.py
+touch app/api/init.py
+touch app/core/init.py
+touch app/schemas/init.py
+touch app/services/init.py
+```
+
+Step 10: Start the backend
+
+From backend/:
+
+```bash
+source .venv/bin/activate
+
+uvicorn app.main:app \
+    --reload \
+    --host 127.0.0.1 \
+    --port 8000
+```
+
+Check the health endpoint:
+
+```bash
+curl http://localhost:8000/health
+```
+
+Expected response:
+
+```json
+{
+  "status": "healthy",
+  "application": "Voice Agentic RAG"
+}
+```
+
+Open the interactive API documentation:
+
+<Link url="http://localhost:8000/docs" title="FastAPI Swagger UI"/>.
+
+Step 11: Test streaming without React
+
+Before building the frontend, test the API directly.
+
+```bash
+curl -N \
+  -X POST \
+  http://localhost:8000/api/chat/stream \
+  -H "Content-Type: application/json" \
+  -d '{
+    "message": "Explain how Retrieval Augmented Generation works"
+  }'
+```
+
+Expected event structure:
+
+```text
+event: conversation
+data: {"conversation_id":"..."}
+
+data: {"content":"Retrieval"}
+
+data: {"content":" Augmented"}
+
+data: {"content":" Generation"}
+
+event: complete
+data: {}
+```
+
+The actual response will contain many more chunks.
+
+If you receive a model-not-found error, verify the configured model ID in the Groq console. If you receive an authentication error, verify the API key and .env loading.
+
+Step 12: Create the React application
+
+Open another terminal from the project root:
+
+```bash
+cd voice-agentic-rag/frontend
+
+npm create vite@latest . -- --template react-ts
+
+npm install
+
+npm install lucide-react react-markdown remark-gfm
+```
+
+Create a .env file:
+
+```env
+VITE_API_BASE_URL=http://localhost:8000
+```
+
+Remember: only public frontend configuration belongs in Vite environment variables. Never put LLM API keys here.
+
+Implement the React chat interface
+
+Replace frontend/src/App.tsx with:
+
+<CodeBlock language="tsx" editable>
+import { useState } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import { Send, Bot, User, LoaderCircle } from "lucide-react";
+
+type Message = {
+  role: "user" | "assistant";
+  content: string;
+};
+
+const API_URL =
+  import.meta.env.VITE_API_BASE_URL;
+
+function App() {
+  const [messages, setMessages] =
+    useState<Message[]>([]);
+
+  const [input, setInput] = useState("");
+
+  const [loading, setLoading] = useState(false);
+
+  async function sendMessage() {
+    const query = input.trim();
+
+    if (!query || loading) return;
+
+    setInput("");
+
+    setMessages((previous) => [
+      ...previous,
+      { role: "user", content: query },
+      { role: "assistant", content: "" },
+    ]);
+
+    setLoading(true);
+
+    try {
+      const response = await fetch(
+        ${API_URL}/api/chat/stream,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            message: query,
+          }),
+        }
+      );
+
+      if (!response.ok || !response.body) {
+        throw new Error("Chat request failed");
+      }
+
+      const reader = response.body.getReader();
+
+      const decoder = new TextDecoder();
+
+      let buffer = "";
+
+      while (true) {
+        const { value, done } = await reader.read();
+
+        if (done) break;
+
+        buffer += decoder.decode(value, {
+          stream: true,
+        });
+
+        const events = buffer.split("\n\n");
+
+        buffer = events.pop() ?? "";
+
+        for (const event of events) {
+          const lines = event.split("\n");
+
+          const eventType =
+            lines.find((line) =>
+              line.startsWith("event:")
+            )?.slice(6).trim();
+
+          const dataLine = lines.find((line) =>
+            line.startsWith("data:")
+          );
+
+          if (!dataLine) continue;
+
+          const data = JSON.parse(
+            dataLine.slice(5).trim()
+          );
+
+          if (eventType === "error") {
+            throw new Error(data.message);
+          }
+
+          if (eventType === "complete") {
+            continue;
+          }
+
+          if (eventType === "conversation") {
+            continue;
+          }
+
+          if (data.content) {
+            setMessages((previous) => {
+              const updated = [...previous];
+
+              const last = updated.length - 1;
+
+              updated[last] = {
+                ...updated[last],
+                content:
+                  updated[last].content +
+                  data.content,
+              };
+
+              return updated;
+            });
+          }
+        }
+      }
+    } catch (error) {
+      setMessages((previous) => {
+        const updated = [...previous];
+
+        const last = updated.length - 1;
+
+        updated[last] = {
+          ...updated[last],
+          content:
+            "Unable to generate a response. Please try again.",
+        };
+
+        return updated;
+      });
+
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <main className="app">
+      <header className="header">
+        <Bot size={26} />
+        <div>
+          <h2>Voice Agentic RAG</h2>
+          <span>AI Assistant</span>
+        </div>
+      </header>
+
+      <section className="messages">
+        {messages.map((message, index) => (
+          <article
+            key={index}
+            className={message ${message.role}}
+          >
+            {message.role === "user" ? (
+              <User size={20} />
+            ) : (
+              <Bot size={20} />
+            )}
+
+            <div className="message-content">
+              <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                {message.content}
+              </ReactMarkdown>
+
+              {loading &&
+                index === messages.length - 1 &&
+                !message.content && (
+                  <LoaderCircle className="spinner" />
+                )}
+            </div>
+          </article>
+        ))}
+      </section>
+
+      <form
+        className="composer"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void sendMessage();
+        }}
+      >
+        <input
+          value={input}
+          onChange={(event) =>
+            setInput(event.target.value)
+          }
+          placeholder="Ask anything..."
+          disabled={loading}
+        />
+
+        <button disabled={loading || !input.trim()}>
+          <Send size={19} />
+        </button>
+      </form>
+    </main>
+  );
+}
+
+export default App;
+</CodeBlock>
+
+This is our first functional UI. It handles the text-streaming events from the FastAPI endpoint.
+
+For a later production version, we'll add request cancellation, retry controls, conversation persistence, and a more robust event parser.
+
+Add basic styling
+
+Replace frontend/src/index.css:
+
+```css
+- {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, system-ui, sans-serif;
+  background: #f5f7fb;
+  color: #172033;
+}
+
+.app {
+  max-width: 950px;
+  height: 100vh;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  background: white;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.header h2 {
+  margin: 0;
+  font-size: 19px;
+}
+
+.header span {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+}
+
+.message {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.message-content {
+  max-width: 85%;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.user .message-content {
+  background: #eff6ff;
+  border-radius: 12px;
+  padding: 12px 16px;
+}
+
+.assistant .message-content {
+  padding: 4px 12px;
+}
+
+.composer {
+  display: flex;
+  gap: 12px;
+  padding: 20px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.composer input {
+  flex: 1;
+  padding: 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  font-size: 15px;
+}
+
+.composer button {
+  width: 50px;
+  border: none;
+  border-radius: 10px;
+  background: #2563eb;
+  color: white;
+  cursor: pointer;
+}
+
+.composer button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.spinner {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+```
+
+Run React:
+
+```bash
+npm run dev
+```
+
+Open:
+
+<Link url="http://localhost:5173" title="React chatbot"/>.
+
+Step 13: Run the complete application
+
+Open two terminals.
+
+<box border radius="lg" padding={3} gap={3}>
+  <box gap={2}>
+    <row align="center" justify="between">
+      Terminal 1 — Backend
+      <badge color="success">Port 8000</badge>
+    </row>
+    ```bash
+    cd voice-agentic-rag/backend
+    source .venv/bin/activate
+
+    uvicorn app.main:app --reload --port 8000
+    ```
+  </box>
+  <divider color="subtle"/>
+  <box gap={2}>
+    <row align="center" justify="between">
+      Terminal 2 — Frontend
+      <badge color="success">Port 5173</badge>
+    </row>
+    ```bash
+    cd voice-agentic-rag/frontend
+    npm run dev
+    ```
+  </box>
+</box>
+
+14. Milestone 1 acceptance checklist
+
+Use this checklist to verify the implementation before proceeding.
+
+{@body const checks = ["Python virtual environment created successfully","Backend dependencies installed","Groq API key configured in backend .env","FastAPI starts without errors","Health endpoint returns healthy","Groq responds to a test request","Streaming API returns incremental text chunks","React application starts successfully","React displays streamed assistant responses","Frontend and backend communicate without CORS errors"]}
+{@body const [done,setDone] = DIL.useState([])}
+<box border radius="lg" padding={3} gap={3}>
+  <row align="center" justify="between">
+    Milestone 1 progress
+    <title size="xl" color={done.length===checks.length?"success":"default"} tabularNums>{done.length}/{checks.length}</title>
+  </row>
+  <box background="surface-tertiary" height="8px" radius="full" clip>
+    <box height="8px" background="#16A34A" radius="full" width={${done.length/checks.length*100}%}/>
+  </box>
+  {#each checks as item,i}
+    <checkbox key={i} checked={done.includes(i)} onChange={v=>setDone(old=>v?[...old,i]:old.filter(x=>x!==i))}>{item}</checkbox>
+  {/each}
+  <button block color="secondary" variant="outline" onClick={()=>setDone([])}>Reset checklist</button>
+</box>
+
+15. What comes next?
+
+Once Milestone 1 works, the next stages will be:
+
+| Milestone | Implementation |
+|---|---|
+| 2 | Gemini adapter, provider fallback and persistent conversation IDs |
+| 3 | Document ingestion, embeddings and FAISS |
+| 4 | Retrieval evaluation and document citations |
+| 5 | LangGraph supervisor and multi-agent orchestration |
+| 6 | Short-term and long-term memory |
+| 7 | Faster-Whisper integration |
+| 8 | Kokoro TTS integration |
+| 9 | WebSocket-based streaming voice |
+| 10 | Docker, observability, security and deployment |
+
+A few implementation decisions for later milestones:
+
+- Use a persistent database for conversations rather than relying on in-memory React state.
+- Run speech models in a dedicated worker so they don't block FastAPI.
+- Use separate queues for STT, LLM generation, and TTS.
+- Keep document citations linked to actual stored document metadata.
+- Implement cancellation so users can interrupt speech generation.
+
+One correction to the initial implementation: Milestone 1 currently provides text streaming, not persistent multi-turn memory. The conversation ID is generated, but we will persist and reuse it in Milestone 2.
+
+My recommendation for your next action
+
+Start by implementing Steps 1–10 of Milestone 1. Don't install all the ML dependencies yet; keep the initial environment lightweight.
+
+When you reach the first working response, share:
+
+1. Your project folder structure.
+2. Your requirements/base.txt.
+3. Your FastAPI startup output.
+4. The result of your streaming curl request.
+
+We can then review the implementation, fix any issues, and move into the RAG architecture.
+
+The ultimate objective is not just to make a chatbot that speaks. It is to build a modular, stateful, multi-agent voice AI system with grounded retrieval, reliable tool execution, and incremental audio generation.
+
+
+---
+Exported with AI Toolbox - Install free: https://ai-toolbox.co?utm_source=extension&utm_medium=export_attribution

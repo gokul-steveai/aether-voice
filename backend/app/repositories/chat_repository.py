@@ -1,0 +1,69 @@
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlmodel import col, select
+
+from app.models.chat import ChatMessage, ChatSession
+
+
+class ChatRepository:
+    def __init__(self, db: AsyncSession) -> None:
+        self._db = db
+
+    async def get_or_create_session(self, raw_session_id: str | None) -> ChatSession:
+        if raw_session_id and raw_session_id.isdigit():
+            existing = await self._db.get(ChatSession, int(raw_session_id))
+            if existing is not None:
+                return existing
+
+        title = raw_session_id or "default"
+        stmt = select(ChatSession).where(ChatSession.title == title)
+        result = await self._db.execute(stmt)
+        existing = result.scalar_one_or_none()
+        if existing is not None:
+            return existing
+
+        session = ChatSession(title=title)
+        self._db.add(session)
+        await self._db.commit()
+        await self._db.refresh(session)
+        return session
+
+    async def list_sessions(self, limit: int = 50) -> list[ChatSession]:
+        stmt = select(ChatSession).order_by(col(ChatSession.id).desc()).limit(limit)
+        result = await self._db.execute(stmt)
+        return list(result.scalars().all())
+
+    async def get_session_by_identifier(
+        self, raw_session_id: str
+    ) -> ChatSession | None:
+        if raw_session_id.isdigit():
+            existing = await self._db.get(ChatSession, int(raw_session_id))
+            if existing is not None:
+                return existing
+        stmt = select(ChatSession).where(ChatSession.title == raw_session_id)
+        result = await self._db.execute(stmt)
+        return result.scalar_one_or_none()
+
+    async def get_recent_messages(
+        self, session_id: int, limit: int = 20
+    ) -> list[ChatMessage]:
+        stmt = (
+            select(ChatMessage)
+            .where(ChatMessage.session_id == session_id)
+            .order_by(col(ChatMessage.id).desc())
+            .limit(limit)
+        )
+        result = await self._db.execute(stmt)
+        return list(reversed(result.scalars().all()))
+
+    async def add_exchange(
+        self, session_id: int, user_content: str, assistant_content: str
+    ) -> None:
+        self._db.add(
+            ChatMessage(session_id=session_id, role="user", content=user_content)
+        )
+        self._db.add(
+            ChatMessage(
+                session_id=session_id, role="assistant", content=assistant_content
+            )
+        )
+        await self._db.commit()
