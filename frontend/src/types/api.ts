@@ -59,6 +59,18 @@ export interface RAGSearchResult {
   metadata: Record<string, unknown>;
 }
 
+export interface RAGDocumentInfo {
+  source: string;
+  file_type: string;
+  url?: string | null;
+  chunks: number;
+}
+
+export interface RAGDeleteResponse {
+  source: string;
+  deleted_chunks: number;
+}
+
 export interface ApiErrorEnvelope {
   error?: {
     code: string;

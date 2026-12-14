@@ -2,7 +2,13 @@ from fastapi import APIRouter, Depends, Query, UploadFile
 
 from app.core.dependencies import get_rag_service
 from app.core.security import require_role
-from app.schemas.rag import RAGResult, UploadResponse, URLIngestRequest
+from app.schemas.rag import (
+    RAGDeleteResponse,
+    RAGDocumentInfo,
+    RAGResult,
+    UploadResponse,
+    URLIngestRequest,
+)
 from app.services.rag_service import (
     RAGServiceProtocol,
     ingest_uploaded_file,
@@ -41,3 +47,19 @@ async def search_documents(
     rag: RAGServiceProtocol = Depends(get_rag_service),
 ) -> list[RAGResult]:
     return await search_knowledge_base(query, k, rag)
+
+
+@router.get("/documents", response_model=list[RAGDocumentInfo])
+async def list_documents(
+    rag: RAGServiceProtocol = Depends(get_rag_service),
+) -> list[RAGDocumentInfo]:
+    return await rag.list_documents()
+
+
+@router.delete("/documents", response_model=RAGDeleteResponse)
+async def delete_document(
+    source: str = Query(min_length=1),
+    rag: RAGServiceProtocol = Depends(get_rag_service),
+) -> RAGDeleteResponse:
+    deleted = await rag.delete_document(source)
+    return RAGDeleteResponse(source=source, deleted_chunks=deleted)

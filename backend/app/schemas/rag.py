@@ -27,3 +27,15 @@ class UploadResponse(BaseModel):
     filename: str
     status: str
     chunks: int
+
+
+class RAGDocumentInfo(BaseModel):
+    source: str
+    file_type: str | None = None
+    url: str | None = None
+    chunks: int
+
+
+class RAGDeleteResponse(BaseModel):
+    source: str
+    deleted_chunks: int

@@ -6,11 +6,24 @@ import { ChatHeader } from '@/components/chat/ChatHeader';
 import { ChatView } from '@/components/chat/ChatView';
 import { InputComposer } from '@/components/chat/InputComposer';
 import { Sidebar } from '@/components/layout/Sidebar';
+import { ErrorBoundary } from '@/components/ui/error-boundary';
 import { VoiceStageOverlay } from '@/components/voice/VoiceStageOverlay';
 import { RequireRole } from '@/guards/RequireRole';
+import { readStorage, writeStorage } from '@/lib/storage';
 import { useAuthStore } from '@/store/authStore';
 import { useChatStore } from '@/store/chatStore';
 import type { ThemeMode } from '@/types/api';
+
+const THEME_STORAGE_KEY = 'voice_agent_theme';
+
+function getInitialTheme(): ThemeMode {
+  const stored = readStorage(THEME_STORAGE_KEY);
+  if (stored === 'light' || stored === 'dark') return stored;
+  if (typeof window === 'undefined') return 'dark';
+  return window.matchMedia?.('(prefers-color-scheme: light)').matches
+    ? 'light'
+    : 'dark';
+}
 
 const KnowledgeBasePanel = lazy(
   () => import('@/components/admin/KnowledgeBasePanel')
@@ -28,24 +41,31 @@ export default function App() {
   const autoSpeak = useChatStore(s => s.autoSpeak);
   const setAutoSpeak = useChatStore(s => s.setAutoSpeak);
   const loadSessions = useChatStore(s => s.loadSessions);
+  const resetChat = useChatStore(s => s.resetChat);
   const selectSession = useChatStore(s => s.selectSession);
 
   const [activeTab, setActiveTab] = useState<'chat' | 'admin'>('chat');
   const [loginOpen, setLoginOpen] = useState(false);
   const [voiceModeOpen, setVoiceModeOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [theme, setTheme] = useState<ThemeMode>('dark');
+  const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
 
   const effectiveTab = isAdmin ? activeTab : 'chat';
+  const principalKey = principal ? `${principal.role}:${principal.id}` : 'anon';
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
+    writeStorage(THEME_STORAGE_KEY, theme);
   }, [theme]);
 
   useEffect(() => {
     void hydrate();
+  }, [hydrate]);
+
+  useEffect(() => {
+    resetChat();
     void loadSessions();
-  }, [hydrate, loadSessions]);
+  }, [principalKey, resetChat, loadSessions]);
 
   const handleSelectSession = (sessionId: string | null) => {
     void selectSession(sessionId);
@@ -90,15 +110,17 @@ export default function App() {
 
           {effectiveTab === 'admin' ? (
             <RequireRole role="admin">
-              <Suspense
-                fallback={
-                  <div className="p-6 text-sm text-muted-foreground">
-                    Loading Knowledge Base Console…
-                  </div>
-                }
-              >
-                <KnowledgeBasePanel />
-              </Suspense>
+              <ErrorBoundary fallbackTitle="Failed to load Knowledge Base Console">
+                <Suspense
+                  fallback={
+                    <div className="p-6 text-sm text-muted-foreground">
+                      Loading Knowledge Base Console…
+                    </div>
+                  }
+                >
+                  <KnowledgeBasePanel />
+                </Suspense>
+              </ErrorBoundary>
             </RequireRole>
           ) : (
             <>

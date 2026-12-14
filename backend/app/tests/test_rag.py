@@ -56,6 +56,18 @@ def test_rag_ingest_url_and_search(client, admin_headers):
     assert len(results) == 1
     assert results[0]["metadata"]["url"] == "https://example.com/docs"
 
+    docs_resp = client.get("/api/rag/documents", headers=admin_headers)
+    assert docs_resp.status_code == 200
+    assert len(docs_resp.json()) == 1
+    assert docs_resp.json()[0]["source"] == "https://example.com/docs"
+
+    del_resp = client.delete(
+        "/api/rag/documents?source=https://example.com/docs", headers=admin_headers
+    )
+    assert del_resp.status_code == 200
+    assert del_resp.json()["deleted_chunks"] == 1
+    assert client.get("/api/rag/documents", headers=admin_headers).json() == []
+
 
 def test_rag_upload_rejects_oversized_file(client, admin_headers):
     oversized = b"a" * (10 * 1024 * 1024 + 1)

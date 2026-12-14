@@ -26,10 +26,15 @@ class VoiceSession:
         websocket: WebSocket,
         stt: STTServiceProtocol,
         tts: TTSServiceProtocol,
+        *,
+        owner_id: str = "anonymous",
+        is_admin: bool = False,
     ) -> None:
         self._websocket = websocket
         self._stt = stt
         self._tts = tts
+        self._owner_id = owner_id
+        self._is_admin = is_admin
         self.session_id = f"voice_{id(websocket)}"
         self._audio_buffer: list[bytes] = []
         self._buffered_bytes = 0
@@ -50,7 +55,10 @@ class VoiceSession:
             async with async_session_maker() as db:
                 chat_service = ChatService(ChatRepository(db))
                 response = await chat_service.send_message(
-                    content, session_id=self.session_id
+                    content,
+                    session_id=self.session_id,
+                    owner_id=self._owner_id,
+                    is_admin=self._is_admin,
                 )
         except Exception:
             logger.exception("Voice agent response failed")

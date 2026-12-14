@@ -11,7 +11,7 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 from app.core.config import settings
 from app.core.exceptions import ValidationAppError
-from app.schemas.rag import RAGResult, UploadResponse
+from app.schemas.rag import RAGDocumentInfo, RAGResult, UploadResponse
 from app.services.document_parser import DocumentParser
 from app.services.storage import save_upload_file
 from app.services.url_loader import fetch_url_document
@@ -23,6 +23,8 @@ class RAGServiceProtocol(Protocol):
     async def similarity_search(
         self, query: str, k: int = 4
     ) -> list[LangChainDocument]: ...
+    async def list_documents(self) -> list[RAGDocumentInfo]: ...
+    async def delete_document(self, source: str) -> int: ...
 
 
 class ChromaRAGService:
@@ -83,6 +85,42 @@ class ChromaRAGService:
         return await loop.run_in_executor(
             None, self.vector_store.similarity_search, query, k
         )
+
+    def _list_documents_sync(self) -> list[RAGDocumentInfo]:
+        raw = self.vector_store.get(include=["metadatas"])
+        metadatas = raw.get("metadatas") or []
+        grouped: dict[str, RAGDocumentInfo] = {}
+        for meta in metadatas:
+            if not isinstance(meta, dict):
+                continue
+            source = str(meta.get("source") or "Unknown")
+            entry = grouped.get(source)
+            if entry is None:
+                grouped[source] = RAGDocumentInfo(
+                    source=source,
+                    file_type=str(meta["file_type"]) if meta.get("file_type") else None,
+                    url=str(meta["url"]) if meta.get("url") else None,
+                    chunks=1,
+                )
+            else:
+                entry.chunks += 1
+        return list(grouped.values())
+
+    async def list_documents(self) -> list[RAGDocumentInfo]:
+        loop = asyncio.get_running_loop()
+        return await loop.run_in_executor(None, self._list_documents_sync)
+
+    def _delete_document_sync(self, source: str) -> int:
+        raw = self.vector_store.get(where={"source": source}, include=[])
+        ids = raw.get("ids") or []
+        if not ids:
+            return 0
+        self.vector_store.delete(ids=ids)
+        return len(ids)
+
+    async def delete_document(self, source: str) -> int:
+        loop = asyncio.get_running_loop()
+        return await loop.run_in_executor(None, self._delete_document_sync, source)
 
 
 async def ingest_uploaded_file(

@@ -1,11 +1,12 @@
 import { Volume2, VolumeX, X } from 'lucide-react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import appIcon from '@/assets/app-icon.png';
 import { ChatView } from '@/components/chat/ChatView';
 import { InputComposer } from '@/components/chat/InputComposer';
 import { Button } from '@/components/ui/button';
+import { ErrorBoundary } from '@/components/ui/error-boundary';
 import { VoiceOrb } from '@/components/voice/VoiceOrb';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/store/authStore';
@@ -30,13 +31,27 @@ export function WidgetRoot({ config }: { config: WidgetConfig }) {
 
   const [isOpen, setIsOpen] = useState(false);
   const [theme, setTheme] = useState<ThemeMode>(config.theme);
+  const launcherRef = useRef<HTMLButtonElement | null>(null);
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const wasOpenRef = useRef(false);
 
   useEffect(() => {
     configure({ apiBaseUrl: config.apiBaseUrl, persistToken: false });
-    void initWidgetSession(config.siteKey).catch(() => {
-      // Anonymous rate-limited fallback if site-key handshake fails
+    void initWidgetSession(config.siteKey).catch(err => {
+      if (import.meta.env.DEV) {
+        console.warn('Widget token handshake failed, using fallback:', err);
+      }
     });
   }, [config.apiBaseUrl, config.siteKey, configure, initWidgetSession]);
+
+  useEffect(() => {
+    if (isOpen) {
+      closeBtnRef.current?.focus();
+    } else if (wasOpenRef.current) {
+      launcherRef.current?.focus();
+    }
+    wasOpenRef.current = isOpen;
+  }, [isOpen]);
 
   useEffect(() => {
     const onOpen = () => setIsOpen(true);
@@ -116,6 +131,7 @@ export function WidgetRoot({ config }: { config: WidgetConfig }) {
                     {autoSpeak ? <Volume2 size={15} /> : <VolumeX size={15} />}
                   </Button>
                   <Button
+                    ref={closeBtnRef}
                     variant="secondary"
                     size="icon"
                     onClick={() => setIsOpen(false)}
@@ -127,16 +143,20 @@ export function WidgetRoot({ config }: { config: WidgetConfig }) {
                 </div>
               </header>
 
-              <ChatView compact />
-              <InputComposer />
+              <ErrorBoundary fallbackTitle="Widget encountered an error">
+                <ChatView compact />
+                <InputComposer />
+              </ErrorBoundary>
             </motion.div>
           )}
         </AnimatePresence>
 
         <div className={cn('flex', isLeft ? 'justify-start' : 'justify-end')}>
           <Button
+            ref={launcherRef}
             onClick={() => setIsOpen(prev => !prev)}
             aria-label="Toggle AI Assistant"
+            aria-expanded={isOpen}
             className="h-14 w-14 overflow-hidden rounded-full border border-white/20 p-0 shadow-xl shadow-indigo-500/45 hover:-translate-y-0.5 hover:scale-105"
           >
             {isOpen ? (

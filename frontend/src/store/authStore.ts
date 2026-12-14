@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 
+import { readStorage, removeStorage, writeStorage } from '../lib/storage';
 import { ApiClient } from '../services/apiClient';
 import type { Principal, Role } from '../types/api';
 
@@ -21,10 +22,7 @@ interface AuthState {
 }
 
 export const useAuthStore = create<AuthState>((set, get) => {
-  const initialToken =
-    typeof window !== 'undefined'
-      ? localStorage.getItem(TOKEN_STORAGE_KEY)
-      : null;
+  const initialToken = readStorage(TOKEN_STORAGE_KEY);
 
   return {
     token: initialToken,
@@ -32,13 +30,19 @@ export const useAuthStore = create<AuthState>((set, get) => {
     isLoading: Boolean(initialToken),
     apiBaseUrl: '',
     persistToken: true,
-    apiClient: new ApiClient('', () => get().token),
+    apiClient: new ApiClient(
+      '',
+      () => get().token,
+      () => get().logout()
+    ),
 
     configure: ({ apiBaseUrl = '', persistToken = true }) => {
-      const client = new ApiClient(apiBaseUrl, () => get().token);
-      const token = persistToken
-        ? localStorage.getItem(TOKEN_STORAGE_KEY)
-        : null;
+      const client = new ApiClient(
+        apiBaseUrl,
+        () => get().token,
+        () => get().logout()
+      );
+      const token = persistToken ? readStorage(TOKEN_STORAGE_KEY) : null;
       set({
         apiBaseUrl,
         persistToken,
@@ -60,7 +64,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
         const me = await apiClient.getMe();
         set({ principal: me, isLoading: false });
       } catch {
-        if (persistToken) localStorage.removeItem(TOKEN_STORAGE_KEY);
+        if (persistToken) removeStorage(TOKEN_STORAGE_KEY);
         set({ token: null, principal: null, isLoading: false });
       }
     },
@@ -68,8 +72,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
     login: async (username, password) => {
       const { apiClient, persistToken } = get();
       const res = await apiClient.login(username, password);
-      if (persistToken)
-        localStorage.setItem(TOKEN_STORAGE_KEY, res.access_token);
+      if (persistToken) writeStorage(TOKEN_STORAGE_KEY, res.access_token);
       set({
         token: res.access_token,
         principal: { id: username, role: res.role },
@@ -86,7 +89,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
     },
 
     logout: () => {
-      if (get().persistToken) localStorage.removeItem(TOKEN_STORAGE_KEY);
+      if (get().persistToken) removeStorage(TOKEN_STORAGE_KEY);
       set({ token: null, principal: null });
     },
 

@@ -20,6 +20,7 @@ from app.core.dependencies import get_rag_service
 from app.core.rate_limit import chat_rate_limiter
 from app.core.security import create_access_token
 from app.main import app
+from app.schemas.rag import RAGDocumentInfo
 
 
 class FakeRAGService:
@@ -57,6 +58,28 @@ class FakeRAGService:
     ) -> list[LangChainDocument]:
         matches = [d for d in self.docs if query.lower() in d.page_content.lower()]
         return (matches or self.docs)[:k]
+
+    async def list_documents(self) -> list[RAGDocumentInfo]:
+        grouped: dict[str, RAGDocumentInfo] = {}
+        for d in self.docs:
+            src = str(d.metadata.get("source") or "Unknown")
+            if src not in grouped:
+                grouped[src] = RAGDocumentInfo(
+                    source=src,
+                    file_type=str(d.metadata.get("file_type"))
+                    if d.metadata.get("file_type")
+                    else None,
+                    url=str(d.metadata.get("url")) if d.metadata.get("url") else None,
+                    chunks=1,
+                )
+            else:
+                grouped[src].chunks += 1
+        return list(grouped.values())
+
+    async def delete_document(self, source: str) -> int:
+        before = len(self.docs)
+        self.docs = [d for d in self.docs if d.metadata.get("source") != source]
+        return before - len(self.docs)
 
 
 @pytest.fixture(scope="session", autouse=True)

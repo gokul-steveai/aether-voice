@@ -5,6 +5,7 @@ import { AlertBanner } from '@/components/ui/alert-banner';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { getErrorMessage } from '@/lib/errors';
 import { useAuthStore } from '@/store/authStore';
 
 interface AdminLoginDialogProps {
@@ -31,7 +32,7 @@ export function AdminLoginDialog({
       setPassword('');
       onOpenChange(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Login failed');
+      setError(getErrorMessage(err, 'Login failed'));
     } finally {
       setSubmitting(false);
     }

@@ -1,5 +1,7 @@
 import { create } from 'zustand';
 
+import { getErrorMessage } from '../lib/errors';
+import { readStorage, writeStorage } from '../lib/storage';
 import type {
   ChatMessageItem,
   ChatSessionSummary,
@@ -25,6 +27,14 @@ function speakText(text: string): Promise<void> {
   });
 }
 
+const AUTO_SPEAK_STORAGE_KEY = 'voice_agent_auto_speak';
+
+function readStoredAutoSpeak(): boolean {
+  return readStorage(AUTO_SPEAK_STORAGE_KEY) === 'true';
+}
+
+let historyAbortController: AbortController | null = null;
+
 interface ChatState {
   messages: ChatMessageItem[];
   sessions: ChatSessionSummary[];
@@ -42,6 +52,7 @@ interface ChatState {
   selectSession: (sessionId: string | null) => Promise<void>;
   sendMessage: (text: string) => Promise<void>;
   speakMessage: (text: string) => Promise<void>;
+  resetChat: () => void;
   clearError: () => void;
 }
 
@@ -53,12 +64,13 @@ export const useChatStore = create<ChatState>((set, get) => ({
   isLoadingHistory: false,
   voiceState: 'idle',
   audioLevel: 0,
-  autoSpeak: false,
+  autoSpeak: readStoredAutoSpeak(),
   error: null,
 
   setVoiceState: voiceState => set({ voiceState }),
   setAudioLevel: audioLevel => set({ audioLevel }),
   setAutoSpeak: autoSpeak => {
+    writeStorage(AUTO_SPEAK_STORAGE_KEY, String(autoSpeak));
     if (
       !autoSpeak &&
       typeof window !== 'undefined' &&
@@ -67,6 +79,17 @@ export const useChatStore = create<ChatState>((set, get) => ({
       window.speechSynthesis.cancel();
     }
     set({ autoSpeak });
+  },
+  resetChat: () => {
+    historyAbortController?.abort();
+    historyAbortController = null;
+    set({
+      messages: [],
+      sessions: [],
+      activeSessionId: null,
+      isLoadingHistory: false,
+      error: null,
+    });
   },
   clearError: () => set({ error: null }),
 
@@ -80,16 +103,23 @@ export const useChatStore = create<ChatState>((set, get) => ({
   },
 
   selectSession: async sessionId => {
+    historyAbortController?.abort();
+    historyAbortController = null;
+
     set({ activeSessionId: sessionId, error: null });
     if (!sessionId) {
-      set({ messages: [] });
+      set({ messages: [], isLoadingHistory: false });
       return;
     }
+
+    const controller = new AbortController();
+    historyAbortController = controller;
     set({ isLoadingHistory: true });
     try {
       const rows = await useAuthStore
         .getState()
-        .apiClient.getSessionMessages(sessionId);
+        .apiClient.getSessionMessages(sessionId, controller.signal);
+      if (historyAbortController !== controller) return;
       set({
         messages: rows.map(r => ({
           id: `db_${r.id}`,
@@ -99,10 +129,13 @@ export const useChatStore = create<ChatState>((set, get) => ({
         })),
       });
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Failed to load session';
-      set({ error: msg });
+      if (err instanceof DOMException && err.name === 'AbortError') return;
+      set({ error: getErrorMessage(err, 'Failed to load session') });
     } finally {
-      set({ isLoadingHistory: false });
+      if (historyAbortController === controller) {
+        historyAbortController = null;
+        set({ isLoadingHistory: false });
+      }
     }
   },
 
@@ -147,8 +180,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
         await speakText(res.message);
       }
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Failed to send message';
-      set({ error: msg });
+      set({ error: getErrorMessage(err, 'Failed to send message') });
     } finally {
       set({ isSending: false, voiceState: 'idle' });
     }

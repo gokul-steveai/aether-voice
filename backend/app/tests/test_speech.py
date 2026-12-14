@@ -60,3 +60,21 @@ def test_voice_websocket_text_roundtrip(client, monkeypatch):
         assert events[3]["type"] == "audio_chunk"
         assert len(events[3]["data"]) > 0
         assert events[4] == {"type": "status", "state": "idle"}
+
+
+def test_voice_websocket_rejects_disallowed_origin_and_bad_token(client):
+    from starlette.websockets import WebSocketDisconnect
+
+    with (
+        pytest.raises(WebSocketDisconnect),
+        client.websocket_connect(
+            "/api/ws/voice", headers={"origin": "https://evil.example.com"}
+        ),
+    ):
+        pass
+
+    with (
+        pytest.raises(WebSocketDisconnect),
+        client.websocket_connect("/api/ws/voice?token=bad.jwt.token"),
+    ):
+        pass
