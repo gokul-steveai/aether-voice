@@ -1,6 +1,7 @@
 from collections.abc import AsyncGenerator
 from pathlib import Path
 
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlmodel import SQLModel
 
@@ -24,6 +25,16 @@ async def init_db() -> None:
 
     async with engine.begin() as conn:
         await conn.run_sync(SQLModel.metadata.create_all)
+        if settings.DATABASE_URL.startswith("sqlite"):
+            cols_result = await conn.execute(text("PRAGMA table_info(chatsession)"))
+            col_names = {row[1] for row in cols_result.fetchall()}
+            if "owner_id" not in col_names:
+                await conn.execute(
+                    text(
+                        "ALTER TABLE chatsession "
+                        "ADD COLUMN owner_id TEXT NOT NULL DEFAULT 'anonymous'"
+                    )
+                )
 
 
 async def get_session() -> AsyncGenerator[AsyncSession]:

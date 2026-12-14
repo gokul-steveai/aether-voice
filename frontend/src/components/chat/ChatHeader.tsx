@@ -1,15 +1,16 @@
-import { Menu, Mic, Volume2, VolumeX } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { VoiceStatusBadge } from '@/components/voice/VoiceStatusBadge'
-import type { VoiceState } from '@/types/api'
+import { Menu, Mic, Volume2, VolumeX } from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
+import { VoiceStatusBadge } from '@/components/voice/VoiceStatusBadge';
+import type { VoiceState } from '@/types/api';
 
 interface ChatHeaderProps {
-  title: string
-  voiceState: VoiceState
-  autoSpeak: boolean
-  onOpenSidebar: () => void
-  onOpenVoiceMode: () => void
-  onToggleAutoSpeak: () => void
+  title: string;
+  voiceState: VoiceState;
+  autoSpeak: boolean;
+  onOpenSidebar: () => void;
+  onOpenVoiceMode: () => void;
+  onToggleAutoSpeak: () => void;
 }
 
 export function ChatHeader({
@@ -33,7 +34,10 @@ export function ChatHeader({
           <Menu size={17} />
         </Button>
         <h1 className="m-0 truncate text-[15px] font-semibold">{title}</h1>
-        <VoiceStatusBadge state={voiceState} className="hidden sm:inline-flex" />
+        <VoiceStatusBadge
+          state={voiceState}
+          className="hidden sm:inline-flex"
+        />
       </div>
 
       <div className="flex items-center gap-2">
@@ -52,5 +56,5 @@ export function ChatHeader({
         </Button>
       </div>
     </header>
-  )
+  );
 }

@@ -1,5 +1,7 @@
 from langchain_core.messages import AIMessage, ToolMessage
 
+from app.core.security import create_access_token
+
 
 def test_health_check(client):
     response = client.get("/health")
@@ -76,5 +78,91 @@ def test_chat_returns_url_citations_from_tool_artifacts(client, monkeypatch):
     assert resp.status_code == 200
     data = resp.json()
     assert data["citations"] == [
-        {"source": "https://example.com", "url": "https://example.com", "title": "Example"}
+        {
+            "source": "https://example.com",
+            "url": "https://example.com",
+            "title": "Example",
+        }
     ]
+
+
+def test_session_ownership_isolation(client, admin_headers, monkeypatch) -> None:
+    async def _fake_ainvoke(payload, config=None):
+        user_text = payload.messages[-1].content
+        return {"messages": [AIMessage(content=f"echo:{user_text}")]}
+
+    monkeypatch.setattr("app.services.chat_service.agent_graph.ainvoke", _fake_ainvoke)
+
+    token_a = create_access_token("user-a", "user")
+    token_b = create_access_token("user-b", "user")
+    headers_a = {"Authorization": f"Bearer {token_a}"}
+    headers_b = {"Authorization": f"Bearer {token_b}"}
+
+    r1 = client.post(
+        "/api/chat",
+        json={"message": "hello from a", "session_id": "shared-name"},
+        headers=headers_a,
+    )
+    assert r1.status_code == 200
+
+    r2 = client.post(
+        "/api/chat",
+        json={"message": "hello from b", "session_id": "shared-name"},
+        headers=headers_b,
+    )
+    assert r2.status_code == 200
+
+    r3 = client.post(
+        "/api/chat",
+        json={"message": "secret a", "session_id": "only-a"},
+        headers=headers_a,
+    )
+    assert r3.status_code == 200
+
+    msgs_a = client.get("/api/chat/sessions/shared-name/messages", headers=headers_a)
+    assert msgs_a.status_code == 200
+    assert [m["content"] for m in msgs_a.json()] == [
+        "hello from a",
+        "echo:hello from a",
+    ]
+
+    msgs_b = client.get("/api/chat/sessions/shared-name/messages", headers=headers_b)
+    assert msgs_b.status_code == 200
+    assert [m["content"] for m in msgs_b.json()] == [
+        "hello from b",
+        "echo:hello from b",
+    ]
+
+    msgs_only_a_from_b = client.get(
+        "/api/chat/sessions/only-a/messages", headers=headers_b
+    )
+    assert msgs_only_a_from_b.status_code == 404
+
+    sessions_a = client.get("/api/chat/sessions", headers=headers_a)
+    assert sessions_a.status_code == 200
+    assert {s["title"] for s in sessions_a.json()} == {"shared-name", "only-a"}
+
+    sessions_b = client.get("/api/chat/sessions", headers=headers_b)
+    assert sessions_b.status_code == 200
+    assert [s["title"] for s in sessions_b.json()] == ["shared-name"]
+
+    sessions_admin = client.get("/api/chat/sessions", headers=admin_headers)
+    assert sessions_admin.status_code == 200
+    shared_sessions_for_admin = [
+        s for s in sessions_admin.json() if s["title"] == "shared-name"
+    ]
+    assert len(shared_sessions_for_admin) == 2
+
+
+def test_history_trimmed_by_char_budget() -> None:
+    from types import SimpleNamespace
+
+    from app.services.chat_service import _to_langchain_messages
+
+    rows = [
+        SimpleNamespace(role="user", content="a" * 80),
+        SimpleNamespace(role="assistant", content="b" * 80),
+        SimpleNamespace(role="user", content="latest-question"),
+    ]
+    msgs = _to_langchain_messages(rows, max_chars=100)
+    assert [m.content for m in msgs] == ["b" * 80, "latest-question"]

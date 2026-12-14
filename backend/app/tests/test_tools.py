@@ -45,10 +45,15 @@ async def test_rag_search_tool_returns_url_citations_only_for_urls(monkeypatch):
                 ),
             ]
 
-    monkeypatch.setattr("app.agent.tools.get_rag_service", lambda: _StubRAG())
+    monkeypatch.setattr("app.core.dependencies.get_rag_service", lambda: _StubRAG())
 
     msg = await rag_search_tool.ainvoke(
-        {"name": "rag_search_tool", "args": {"query": "guide"}, "id": "call_1", "type": "tool_call"}
+        {
+            "name": "rag_search_tool",
+            "args": {"query": "guide"},
+            "id": "call_1",
+            "type": "tool_call",
+        }
     )
     assert isinstance(msg, ToolMessage)
     assert "URL: https://example.com/guide" in str(msg.content)

@@ -1,11 +1,12 @@
-import { cn } from '@/lib/utils'
-import { Button } from './button'
+import { cn } from '@/lib/utils';
+
+import { Button } from './button';
 
 interface AlertBannerProps {
-  message: string
-  variant?: 'error' | 'success'
-  onDismiss?: () => void
-  className?: string
+  message: string;
+  variant?: 'error' | 'success';
+  onDismiss?: () => void;
+  className?: string;
 }
 
 export function AlertBanner({
@@ -22,7 +23,7 @@ export function AlertBanner({
         variant === 'error'
           ? 'border-rose-500/35 bg-rose-500/12 text-rose-400'
           : 'border-emerald-500/35 bg-emerald-500/12 text-emerald-400',
-        className,
+        className
       )}
     >
       <span>{message}</span>
@@ -37,5 +38,5 @@ export function AlertBanner({
         </Button>
       )}
     </div>
-  )
+  );
 }

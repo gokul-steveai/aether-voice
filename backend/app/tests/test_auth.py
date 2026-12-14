@@ -53,7 +53,9 @@ def test_rag_endpoints_require_authentication(client):
     files = {"file": ("notes.txt", io.BytesIO(b"hi"), "text/plain")}
     assert client.post("/api/rag/upload", files=files).status_code == 401
     assert (
-        client.post("/api/rag/ingest-url", json={"url": "https://example.com"}).status_code
+        client.post(
+            "/api/rag/ingest-url", json={"url": "https://example.com"}
+        ).status_code
         == 401
     )
     assert client.get("/api/rag/search?query=test").status_code == 401

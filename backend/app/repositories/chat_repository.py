@@ -8,38 +8,53 @@ class ChatRepository:
     def __init__(self, db: AsyncSession) -> None:
         self._db = db
 
-    async def get_or_create_session(self, raw_session_id: str | None) -> ChatSession:
+    async def get_or_create_session(
+        self,
+        raw_session_id: str | None,
+        owner_id: str = "anonymous",
+        is_admin: bool = False,
+    ) -> ChatSession:
         if raw_session_id and raw_session_id.isdigit():
             existing = await self._db.get(ChatSession, int(raw_session_id))
-            if existing is not None:
+            if existing is not None and (is_admin or existing.owner_id == owner_id):
                 return existing
 
         title = raw_session_id or "default"
         stmt = select(ChatSession).where(ChatSession.title == title)
+        if not is_admin:
+            stmt = stmt.where(ChatSession.owner_id == owner_id)
         result = await self._db.execute(stmt)
         existing = result.scalar_one_or_none()
         if existing is not None:
             return existing
 
-        session = ChatSession(title=title)
+        session = ChatSession(title=title, owner_id=owner_id)
         self._db.add(session)
         await self._db.commit()
         await self._db.refresh(session)
         return session
 
-    async def list_sessions(self, limit: int = 50) -> list[ChatSession]:
+    async def list_sessions(
+        self, owner_id: str | None = None, limit: int = 50
+    ) -> list[ChatSession]:
         stmt = select(ChatSession).order_by(col(ChatSession.id).desc()).limit(limit)
+        if owner_id is not None:
+            stmt = stmt.where(ChatSession.owner_id == owner_id)
         result = await self._db.execute(stmt)
         return list(result.scalars().all())
 
     async def get_session_by_identifier(
-        self, raw_session_id: str
+        self, raw_session_id: str, owner_id: str | None = None
     ) -> ChatSession | None:
         if raw_session_id.isdigit():
             existing = await self._db.get(ChatSession, int(raw_session_id))
-            if existing is not None:
+            if existing is not None and (
+                owner_id is None or existing.owner_id == owner_id
+            ):
                 return existing
         stmt = select(ChatSession).where(ChatSession.title == raw_session_id)
+        if owner_id is not None:
+            stmt = stmt.where(ChatSession.owner_id == owner_id)
         result = await self._db.execute(stmt)
         return result.scalar_one_or_none()
 

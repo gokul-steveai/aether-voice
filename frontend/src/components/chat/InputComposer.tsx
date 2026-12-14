@@ -1,60 +1,68 @@
-import { Mic, Send } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { AlertBanner } from '@/components/ui/alert-banner'
-import { Button } from '@/components/ui/button'
-import { Textarea } from '@/components/ui/textarea'
-import { VoiceWaveform } from '@/components/voice/VoiceWaveform'
-import { useVoiceInput } from '@/hooks/useVoiceInput'
-import { cn } from '@/lib/utils'
-import { useChatStore } from '@/store/chatStore'
+import { Mic, Send } from 'lucide-react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from 'react';
+
+import { AlertBanner } from '@/components/ui/alert-banner';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
+import { VoiceWaveform } from '@/components/voice/VoiceWaveform';
+import { useVoiceInput } from '@/hooks/useVoiceInput';
+import { cn } from '@/lib/utils';
+import { useChatStore } from '@/store/chatStore';
 
 export function InputComposer() {
-  const sendMessage = useChatStore((s) => s.sendMessage)
-  const isSending = useChatStore((s) => s.isSending)
-  const audioLevel = useChatStore((s) => s.audioLevel)
-  const setVoiceState = useChatStore((s) => s.setVoiceState)
-  const setAudioLevel = useChatStore((s) => s.setAudioLevel)
-  const [text, setText] = useState('')
-  const textareaRef = useRef<HTMLTextAreaElement | null>(null)
+  const sendMessage = useChatStore(s => s.sendMessage);
+  const isSending = useChatStore(s => s.isSending);
+  const audioLevel = useChatStore(s => s.audioLevel);
+  const setVoiceState = useChatStore(s => s.setVoiceState);
+  const setAudioLevel = useChatStore(s => s.setAudioLevel);
+  const [text, setText] = useState('');
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   const handleTranscript = useCallback((transcript: string) => {
-    setText(transcript)
-  }, [])
+    setText(transcript);
+  }, []);
 
   const handleStateChange = useCallback(
     (listening: boolean) => {
-      setVoiceState(listening ? 'listening' : 'idle')
+      setVoiceState(listening ? 'listening' : 'idle');
     },
-    [setVoiceState],
-  )
+    [setVoiceState]
+  );
 
-  const { isListening, voiceError, clearVoiceError, toggle, stop } = useVoiceInput({
-    onTranscript: handleTranscript,
-    onAudioLevel: setAudioLevel,
-    onStateChange: handleStateChange,
-  })
+  const { isListening, voiceError, clearVoiceError, toggle, stop } =
+    useVoiceInput({
+      onTranscript: handleTranscript,
+      onAudioLevel: setAudioLevel,
+      onStateChange: handleStateChange,
+    });
 
   useEffect(() => {
-    const el = textareaRef.current
-    if (!el) return
-    el.style.height = 'auto'
-    el.style.height = `${Math.min(el.scrollHeight, 140)}px`
-  }, [text])
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 140)}px`;
+  }, [text]);
 
   const submit = async () => {
-    if (!text.trim() || isSending) return
-    if (isListening) stop()
-    const payload = text
-    setText('')
-    await sendMessage(payload)
-  }
+    if (!text.trim() || isSending) return;
+    if (isListening) stop();
+    const payload = text;
+    setText('');
+    await sendMessage(payload);
+  };
 
   const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault()
-      void submit()
+      e.preventDefault();
+      void submit();
     }
-  }
+  };
 
   return (
     <div className="shrink-0 bg-gradient-to-t from-background via-background/85 to-transparent px-5 pt-2.5 pb-4">
@@ -72,10 +80,12 @@ export function InputComposer() {
           size="icon"
           onClick={toggle}
           title={isListening ? 'Stop voice dictation' : 'Start voice dictation'}
-          aria-label={isListening ? 'Stop voice dictation' : 'Start voice dictation'}
+          aria-label={
+            isListening ? 'Stop voice dictation' : 'Start voice dictation'
+          }
           className={cn(
             isListening &&
-              'border-emerald-400 bg-emerald-500/15 text-emerald-400 ring-4 ring-emerald-500/15',
+              'border-emerald-400 bg-emerald-500/15 text-emerald-400 ring-4 ring-emerald-500/15'
           )}
         >
           <Mic size={17} />
@@ -87,7 +97,7 @@ export function InputComposer() {
           ref={textareaRef}
           rows={1}
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={e => setText(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder={
             isListening
@@ -108,5 +118,5 @@ export function InputComposer() {
         </Button>
       </div>
     </div>
-  )
+  );
 }

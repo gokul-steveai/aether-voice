@@ -1,8 +1,11 @@
-const BAR_FACTORS = [0.45, 0.8, 1.0, 0.7, 0.5]
+const BAR_FACTORS = [0.45, 0.8, 1.0, 0.7, 0.5];
 
 export function VoiceWaveform({ level }: { level: number }) {
   return (
-    <div className="inline-flex h-6 items-center gap-0.5 px-1.5" aria-hidden="true">
+    <div
+      className="inline-flex h-6 items-center gap-0.5 px-1.5"
+      aria-hidden="true"
+    >
       {BAR_FACTORS.map((factor, idx) => (
         <span
           key={idx}
@@ -13,5 +16,5 @@ export function VoiceWaveform({ level }: { level: number }) {
         />
       ))}
     </div>
-  )
+  );
 }

@@ -24,13 +24,19 @@
   <body>
     <h1>External Host Website</h1>
     <p>
-      This page simulates a third-party site with its own global serif typography
-      and white background. The embedded chatbot mounts inside an isolated Shadow
-      DOM and has zero access to admin features.
+      This page simulates a third-party site with its own global serif
+      typography and white background. The embedded chatbot mounts inside an
+      isolated Shadow DOM and has zero access to admin features.
     </p>
-    <button onclick="window.VoiceAgentWidget?.toggle()">Toggle Assistant</button>
-    <button onclick="window.VoiceAgentWidget?.setTheme('light')">Light Widget</button>
-    <button onclick="window.VoiceAgentWidget?.setTheme('dark')">Dark Widget</button>
+    <button onclick="window.VoiceAgentWidget?.toggle()">
+      Toggle Assistant
+    </button>
+    <button onclick="window.VoiceAgentWidget?.setTheme('light')">
+      Light Widget
+    </button>
+    <button onclick="window.VoiceAgentWidget?.setTheme('dark')">
+      Dark Widget
+    </button>
 
     <script
       type="module"

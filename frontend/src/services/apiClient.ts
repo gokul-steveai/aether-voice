@@ -4,120 +4,212 @@ import type {
   ChatResponse,
   ChatSessionSummary,
   Principal,
+  RAGDeleteResponse,
+  RAGDocumentInfo,
   RAGSearchResult,
   TokenResponse,
   UploadResponse,
-} from '../types/api'
+} from '../types/api';
 
 export class ApiError extends Error {
-  readonly status: number
-  readonly code: string
+  readonly status: number;
+  readonly code: string;
 
   constructor(message: string, status: number, code = 'API_ERROR') {
-    super(message)
-    this.name = 'ApiError'
-    this.status = status
-    this.code = code
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.code = code;
   }
 }
 
-export class ApiClient {
-  private baseUrl: string
-  private getToken: () => string | null
+const DEFAULT_TIMEOUT_MS = 30_000;
+const LONG_TIMEOUT_MS = 60_000;
 
-  constructor(baseUrl = '', getToken: () => string | null = () => null) {
-    this.baseUrl = baseUrl.replace(/\/$/, '')
-    this.getToken = getToken
+export class ApiClient {
+  private baseUrl: string;
+  private getToken: () => string | null;
+  private onUnauthorized?: () => void;
+
+  constructor(
+    baseUrl = '',
+    getToken: () => string | null = () => null,
+    onUnauthorized?: () => void
+  ) {
+    this.baseUrl = baseUrl.replace(/\/$/, '');
+    this.getToken = getToken;
+    this.onUnauthorized = onUnauthorized;
   }
 
   setBaseUrl(baseUrl: string): void {
-    this.baseUrl = baseUrl.replace(/\/$/, '')
+    this.baseUrl = baseUrl.replace(/\/$/, '');
   }
 
-  private async request<T>(path: string, init: RequestInit = {}): Promise<T> {
-    const headers = new Headers(init.headers)
-    const token = this.getToken()
+  private async request<T>(
+    path: string,
+    init: RequestInit = {},
+    timeoutMs = DEFAULT_TIMEOUT_MS
+  ): Promise<T> {
+    const headers = new Headers(init.headers);
+    const token = this.getToken();
     if (token) {
-      headers.set('Authorization', `Bearer ${token}`)
+      headers.set('Authorization', `Bearer ${token}`);
     }
     if (!(init.body instanceof FormData) && !headers.has('Content-Type')) {
-      headers.set('Content-Type', 'application/json')
+      headers.set('Content-Type', 'application/json');
     }
 
-    const res = await fetch(`${this.baseUrl}${path}`, { ...init, headers })
-    if (!res.ok) {
-      let message = `Request failed (${res.status})`
-      let code = 'HTTP_ERROR'
-      try {
-        const body = (await res.json()) as ApiErrorEnvelope
-        if (body.error) {
-          message = body.error.message
-          code = body.error.code
-        } else if (body.detail) {
-          message = body.detail
-        }
-      } catch {
-        // Ignore JSON parse errors on non-JSON error bodies
+    const controller = new AbortController();
+    const externalSignal = init.signal;
+    let timedOut = false;
+
+    const onExternalAbort = () => controller.abort();
+    if (externalSignal) {
+      if (externalSignal.aborted) {
+        controller.abort();
+      } else {
+        externalSignal.addEventListener('abort', onExternalAbort, {
+          once: true,
+        });
       }
-      throw new ApiError(message, res.status, code)
     }
-    return (await res.json()) as T
+
+    const timer = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, timeoutMs);
+
+    try {
+      const res = await fetch(`${this.baseUrl}${path}`, {
+        ...init,
+        headers,
+        signal: controller.signal,
+      });
+
+      if (!res.ok) {
+        if (res.status === 401) {
+          this.onUnauthorized?.();
+        }
+        let message = `Request failed (${res.status})`;
+        let code = 'HTTP_ERROR';
+        try {
+          const body = (await res.json()) as ApiErrorEnvelope;
+          if (body.error) {
+            message = body.error.message;
+            code = body.error.code;
+          } else if (body.detail) {
+            message = body.detail;
+          }
+        } catch {
+          // Ignore JSON parse errors on non-JSON error bodies
+        }
+        throw new ApiError(message, res.status, code);
+      }
+      return (await res.json()) as T;
+    } catch (err) {
+      if (timedOut) {
+        throw new ApiError(
+          'Request timed out. Please try again.',
+          408,
+          'TIMEOUT'
+        );
+      }
+      throw err;
+    } finally {
+      clearTimeout(timer);
+      externalSignal?.removeEventListener('abort', onExternalAbort);
+    }
   }
 
   login(username: string, password: string): Promise<TokenResponse> {
     return this.request<TokenResponse>('/api/auth/login', {
       method: 'POST',
       body: JSON.stringify({ username, password }),
-    })
+    });
   }
 
   issueWidgetToken(siteKey: string): Promise<TokenResponse> {
     return this.request<TokenResponse>('/api/auth/widget-token', {
       method: 'POST',
       body: JSON.stringify({ site_key: siteKey }),
-    })
+    });
   }
 
   getMe(): Promise<Principal> {
-    return this.request<Principal>('/api/auth/me')
+    return this.request<Principal>('/api/auth/me');
   }
 
   sendChat(message: string, sessionId?: string | null): Promise<ChatResponse> {
-    return this.request<ChatResponse>('/api/chat', {
-      method: 'POST',
-      body: JSON.stringify({ message, session_id: sessionId ?? null }),
-    })
+    return this.request<ChatResponse>(
+      '/api/chat',
+      {
+        method: 'POST',
+        body: JSON.stringify({ message, session_id: sessionId ?? null }),
+      },
+      LONG_TIMEOUT_MS
+    );
   }
 
-  listSessions(): Promise<ChatSessionSummary[]> {
-    return this.request<ChatSessionSummary[]>('/api/chat/sessions')
+  listSessions(signal?: AbortSignal): Promise<ChatSessionSummary[]> {
+    return this.request<ChatSessionSummary[]>('/api/chat/sessions', { signal });
   }
 
-  getSessionMessages(sessionId: string): Promise<ChatHistoryMessageDTO[]> {
-    const encoded = encodeURIComponent(sessionId)
+  getSessionMessages(
+    sessionId: string,
+    signal?: AbortSignal
+  ): Promise<ChatHistoryMessageDTO[]> {
+    const encoded = encodeURIComponent(sessionId);
     return this.request<ChatHistoryMessageDTO[]>(
       `/api/chat/sessions/${encoded}/messages`,
-    )
+      { signal }
+    );
   }
 
   uploadDocument(file: File): Promise<UploadResponse> {
-    const formData = new FormData()
-    formData.append('file', file)
-    return this.request<UploadResponse>('/api/rag/upload', {
-      method: 'POST',
-      body: formData,
-    })
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.request<UploadResponse>(
+      '/api/rag/upload',
+      {
+        method: 'POST',
+        body: formData,
+      },
+      LONG_TIMEOUT_MS
+    );
   }
 
   ingestUrl(url: string): Promise<UploadResponse> {
-    return this.request<UploadResponse>('/api/rag/ingest-url', {
-      method: 'POST',
-      body: JSON.stringify({ url }),
-    })
+    return this.request<UploadResponse>(
+      '/api/rag/ingest-url',
+      {
+        method: 'POST',
+        body: JSON.stringify({ url }),
+      },
+      LONG_TIMEOUT_MS
+    );
   }
 
-  searchRag(query: string, k = 4): Promise<RAGSearchResult[]> {
-    const params = new URLSearchParams({ query, k: String(k) })
-    return this.request<RAGSearchResult[]>(`/api/rag/search?${params.toString()}`)
+  searchRag(
+    query: string,
+    k = 4,
+    signal?: AbortSignal
+  ): Promise<RAGSearchResult[]> {
+    const params = new URLSearchParams({ query, k: String(k) });
+    return this.request<RAGSearchResult[]>(
+      `/api/rag/search?${params.toString()}`,
+      { signal }
+    );
+  }
+
+  listRagDocuments(signal?: AbortSignal): Promise<RAGDocumentInfo[]> {
+    return this.request<RAGDocumentInfo[]>('/api/rag/documents', { signal });
+  }
+
+  deleteRagDocument(source: string): Promise<RAGDeleteResponse> {
+    const params = new URLSearchParams({ source });
+    return this.request<RAGDeleteResponse>(
+      `/api/rag/documents?${params.toString()}`,
+      { method: 'DELETE' }
+    );
   }
 }

@@ -24,6 +24,23 @@ def _write_chunks_sync(file_path: Path, chunks: list[bytes]) -> None:
         out.writelines(chunks)
 
 
+async def read_upload_chunks(
+    file: UploadFile,
+    max_bytes: int,
+    limit_label: str,
+) -> list[bytes]:
+    total_size = 0
+    chunks: list[bytes] = []
+    while chunk := await file.read(CHUNK_READ_SIZE):
+        total_size += len(chunk)
+        if total_size > max_bytes:
+            raise PayloadTooLargeAppError(
+                f"File too large. Maximum size: {limit_label}"
+            )
+        chunks.append(chunk)
+    return chunks
+
+
 async def save_upload_file(file: UploadFile) -> tuple[str, Path]:
     original_filename = file.filename or "uploaded_file"
     _, ext = os.path.splitext(original_filename.lower())
@@ -36,14 +53,8 @@ async def save_upload_file(file: UploadFile) -> tuple[str, Path]:
     safe_filename = sanitize_filename(original_filename)
     file_path = upload_dir / safe_filename
 
-    total_size = 0
-    chunks: list[bytes] = []
-    while chunk := await file.read(CHUNK_READ_SIZE):
-        total_size += len(chunk)
-        if total_size > settings.MAX_UPLOAD_BYTES:
-            max_mb = settings.MAX_UPLOAD_BYTES // (1024 * 1024)
-            raise PayloadTooLargeAppError(f"File too large. Maximum size: {max_mb} MB")
-        chunks.append(chunk)
+    max_mb = settings.MAX_UPLOAD_BYTES // (1024 * 1024)
+    chunks = await read_upload_chunks(file, settings.MAX_UPLOAD_BYTES, f"{max_mb} MB")
 
     loop = asyncio.get_running_loop()
     await loop.run_in_executor(None, _write_chunks_sync, file_path, chunks)

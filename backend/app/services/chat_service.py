@@ -13,14 +13,25 @@ from app.schemas.chat import ChatResponse, SourceCitation
 logger = logging.getLogger(__name__)
 
 
-def _to_langchain_messages(rows: list[Any]) -> list[BaseMessage]:
-    messages: list[BaseMessage] = []
-    for row in rows:
+def _to_langchain_messages(rows: list[Any], max_chars: int) -> list[BaseMessage]:
+    selected: list[BaseMessage] = []
+    total_chars = 0
+    for row in reversed(rows):
+        content = str(row.content or "")
+        if total_chars + len(content) > max_chars:
+            if not selected and max_chars > 0:
+                content = content[-max_chars:]
+            else:
+                break
         if row.role == "user":
-            messages.append(HumanMessage(content=row.content))
+            selected.append(HumanMessage(content=content))
         elif row.role == "assistant":
-            messages.append(AIMessage(content=row.content))
-    return messages
+            selected.append(AIMessage(content=content))
+        else:
+            continue
+        total_chars += len(content)
+    selected.reverse()
+    return selected
 
 
 def _extract_ai_text(messages: list[BaseMessage]) -> str:
@@ -64,16 +75,24 @@ class ChatService:
         self._repo = repo
 
     async def send_message(
-        self, message: str, session_id: str | None = None
+        self,
+        message: str,
+        session_id: str | None = None,
+        owner_id: str = "anonymous",
+        is_admin: bool = False,
     ) -> ChatResponse:
-        session = await self._repo.get_or_create_session(session_id)
+        session = await self._repo.get_or_create_session(
+            session_id, owner_id=owner_id, is_admin=is_admin
+        )
         if session.id is None:
             raise RuntimeError("Persisted session missing primary key")
 
         history_rows = await self._repo.get_recent_messages(
             session.id, limit=settings.MAX_HISTORY_MESSAGES
         )
-        history = _to_langchain_messages(history_rows)
+        history = _to_langchain_messages(
+            history_rows, max_chars=settings.MAX_HISTORY_CHARS
+        )
         initial_state = AgentState(messages=[*history, HumanMessage(content=message)])
 
         try:
