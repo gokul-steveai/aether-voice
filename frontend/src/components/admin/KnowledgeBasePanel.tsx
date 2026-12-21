@@ -9,6 +9,7 @@ export default function KnowledgeBasePanel() {
   const {
     documents,
     searchResults,
+    hasSearched,
     statusMsg,
     errorMsg,
     busy,
@@ -16,6 +17,7 @@ export default function KnowledgeBasePanel() {
     deletingSource,
     clearStatus,
     clearError,
+    setError,
     refreshDocuments,
     uploadFile,
     ingestUrl,
@@ -51,10 +53,15 @@ export default function KnowledgeBasePanel() {
           />
         )}
 
-        <DocumentUploadDropzone busy={busy} onUpload={uploadFile} />
+        <DocumentUploadDropzone
+          busy={busy}
+          onUpload={uploadFile}
+          onValidationError={setError}
+        />
         <UrlIngestCard busy={busy} onIngestUrl={ingestUrl} />
         <RagSearchSection
           busy={busy}
+          hasSearched={hasSearched}
           results={searchResults}
           onSearch={search}
         />

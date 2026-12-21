@@ -3,20 +3,49 @@ import { useState, type ChangeEvent, type DragEvent } from 'react';
 
 import { cn } from '@/lib/utils';
 
+const ALLOWED_EXTENSIONS = new Set(['.pdf', '.docx', '.txt', '.md']);
+const MAX_FILE_BYTES = 10 * 1024 * 1024;
+
+function validateUploadFile(file: File): string | null {
+  const dotIdx = file.name.lastIndexOf('.');
+  const ext = dotIdx >= 0 ? file.name.slice(dotIdx).toLowerCase() : '';
+  if (!ALLOWED_EXTENSIONS.has(ext)) {
+    return `Unsupported file type "${ext || 'unknown'}". Allowed: PDF, DOCX, TXT, MD.`;
+  }
+  if (file.size === 0) {
+    return 'Selected file is empty.';
+  }
+  if (file.size > MAX_FILE_BYTES) {
+    return 'File exceeds the 10 MB upload limit.';
+  }
+  return null;
+}
+
 interface DocumentUploadDropzoneProps {
   busy: boolean;
   onUpload: (file: File) => Promise<void>;
+  onValidationError?: (message: string) => void;
 }
 
 export function DocumentUploadDropzone({
   busy,
   onUpload,
+  onValidationError,
 }: DocumentUploadDropzoneProps) {
   const [isDragOver, setIsDragOver] = useState(false);
 
+  const processFile = (file: File) => {
+    const error = validateUploadFile(file);
+    if (error) {
+      onValidationError?.(error);
+      return;
+    }
+    void onUpload(file);
+  };
+
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) void onUpload(file);
+    if (file) processFile(file);
     e.target.value = '';
   };
 
@@ -24,7 +53,7 @@ export function DocumentUploadDropzone({
     e.preventDefault();
     setIsDragOver(false);
     const file = e.dataTransfer.files?.[0];
-    if (file && !busy) void onUpload(file);
+    if (file && !busy) processFile(file);
   };
 
   return (

@@ -61,22 +61,26 @@ export function WidgetRoot({ config }: { config: WidgetConfig }) {
       const detail = (e as CustomEvent<ThemeMode>).detail;
       if (detail === 'dark' || detail === 'light') setTheme(detail);
     };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) setIsOpen(false);
-    };
 
     window.addEventListener('voice-agent-widget:open', onOpen);
     window.addEventListener('voice-agent-widget:close', onClose);
     window.addEventListener('voice-agent-widget:toggle', onToggle);
     window.addEventListener('voice-agent-widget:theme', onTheme);
-    window.addEventListener('keydown', onKeyDown);
     return () => {
       window.removeEventListener('voice-agent-widget:open', onOpen);
       window.removeEventListener('voice-agent-widget:close', onClose);
       window.removeEventListener('voice-agent-widget:toggle', onToggle);
       window.removeEventListener('voice-agent-widget:theme', onTheme);
-      window.removeEventListener('keydown', onKeyDown);
     };
+  }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen]);
 
   const isLeft = config.position === 'bottom-left';

@@ -8,12 +8,14 @@ import type { RAGSearchResult } from '@/types/api';
 
 interface RagSearchSectionProps {
   busy: boolean;
+  hasSearched: boolean;
   results: RAGSearchResult[];
   onSearch: (query: string) => Promise<void>;
 }
 
 export function RagSearchSection({
   busy,
+  hasSearched,
   results,
   onSearch,
 }: RagSearchSectionProps) {
@@ -40,7 +42,7 @@ export function RagSearchSection({
         </Button>
       </form>
 
-      {results.length > 0 && (
+      {results.length > 0 ? (
         <div className="grid gap-2.5">
           {results.map((res, idx) => (
             <Card
@@ -56,6 +58,12 @@ export function RagSearchSection({
             </Card>
           ))}
         </div>
+      ) : (
+        hasSearched && (
+          <p className="m-0 text-xs text-muted-foreground">
+            No relevant chunks found for this query.
+          </p>
+        )
       )}
     </div>
   );

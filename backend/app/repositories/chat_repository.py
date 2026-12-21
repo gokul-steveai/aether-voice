@@ -1,3 +1,4 @@
+from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlmodel import col, select
 
@@ -81,4 +82,19 @@ class ChatRepository:
                 session_id=session_id, role="assistant", content=assistant_content
             )
         )
+        await self._db.commit()
+
+    async def rename_session(self, session: ChatSession, title: str) -> ChatSession:
+        session.title = title.strip()
+        self._db.add(session)
+        await self._db.commit()
+        await self._db.refresh(session)
+        return session
+
+    async def delete_session(self, session: ChatSession) -> None:
+        if session.id is not None:
+            await self._db.execute(
+                delete(ChatMessage).where(col(ChatMessage.session_id) == session.id)
+            )
+        await self._db.delete(session)
         await self._db.commit()

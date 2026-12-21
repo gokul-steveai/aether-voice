@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { toSafeHttpUrl } from '@/lib/url';
 import { cn } from '@/lib/utils';
 import type { RAGDocumentInfo } from '@/types/api';
 
@@ -70,16 +71,20 @@ export function IndexedSourcesCard({
                       {doc.chunks} {doc.chunks === 1 ? 'chunk' : 'chunks'}
                     </Badge>
                   </div>
-                  {doc.url && (
-                    <a
-                      href={doc.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="mt-0.5 block truncate text-xs text-cyan-400 hover:underline"
-                    >
-                      {doc.url}
-                    </a>
-                  )}
+                  {(() => {
+                    const safeUrl = toSafeHttpUrl(doc.url);
+                    if (!safeUrl) return null;
+                    return (
+                      <a
+                        href={safeUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mt-0.5 block truncate text-xs text-cyan-400 hover:underline"
+                      >
+                        {doc.url}
+                      </a>
+                    );
+                  })()}
                 </div>
                 {confirmSource === doc.source ? (
                   <div className="flex shrink-0 items-center gap-1.5">

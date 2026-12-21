@@ -1,5 +1,6 @@
 import { ExternalLink, Link2 } from 'lucide-react';
 
+import { toSafeHttpUrl } from '@/lib/url';
 import type { SourceCitation } from '@/types/api';
 
 function formatHostname(url: string): string {
@@ -19,13 +20,15 @@ export function CitationList({ citations }: { citations: SourceCitation[] }) {
       aria-label="Sources"
     >
       {citations.map(item => {
-        const domain = formatHostname(item.url);
+        const safeUrl = toSafeHttpUrl(item.url);
+        if (!safeUrl) return null;
+        const domain = formatHostname(safeUrl);
         const label =
           item.title && item.title !== item.url ? item.title : domain;
         return (
           <a
-            key={item.url}
-            href={item.url}
+            key={safeUrl}
+            href={safeUrl}
             target="_blank"
             rel="noopener noreferrer"
             title={item.url}

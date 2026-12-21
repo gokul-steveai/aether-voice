@@ -7,6 +7,7 @@ import type { RAGDocumentInfo, RAGSearchResult } from '@/types/api';
 export function useKnowledgeBase() {
   const apiClient = useAuthStore(s => s.apiClient);
   const [searchResults, setSearchResults] = useState<RAGSearchResult[]>([]);
+  const [hasSearched, setHasSearched] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -99,7 +100,10 @@ export function useKnowledgeBase() {
         'Search failed',
         { clearStatus: false }
       );
-      if (results) setSearchResults(results);
+      if (results) {
+        setSearchResults(results);
+        setHasSearched(true);
+      }
     },
     [apiClient, runBusyAction]
   );
@@ -127,6 +131,7 @@ export function useKnowledgeBase() {
   return {
     documents,
     searchResults,
+    hasSearched,
     statusMsg,
     errorMsg,
     busy,
@@ -134,6 +139,7 @@ export function useKnowledgeBase() {
     deletingSource,
     clearStatus: () => setStatusMsg(null),
     clearError: () => setErrorMsg(null),
+    setError: (msg: string) => setErrorMsg(msg),
     refreshDocuments: () => void loadDocuments(),
     uploadFile,
     ingestUrl,
