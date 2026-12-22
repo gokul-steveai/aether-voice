@@ -62,13 +62,18 @@ export function useNeuralVoice({
       recorderRef.current = null;
       if (recorder && recorder.state !== 'inactive') {
         if (sendEndStream) {
+          const targetWs = wsRef.current;
           recorder.addEventListener(
             'stop',
             () => {
               void Promise.all(Array.from(pendingEncodesRef.current)).then(
                 () => {
-                  if (wsRef.current?.readyState === WebSocket.OPEN) {
-                    wsRef.current.send(JSON.stringify({ type: 'end_stream' }));
+                  if (
+                    targetWs &&
+                    wsRef.current === targetWs &&
+                    targetWs.readyState === WebSocket.OPEN
+                  ) {
+                    targetWs.send(JSON.stringify({ type: 'end_stream' }));
                   }
                 }
               );
@@ -88,8 +93,11 @@ export function useNeuralVoice({
       }
 
       setIsListening(false);
+      if (!sendEndStream) {
+        onStateChange('idle');
+      }
     },
-    [onAudioLevel]
+    [onAudioLevel, onStateChange]
   );
 
   const stop = useCallback(() => stopCapture(false), [stopCapture]);
@@ -144,6 +152,7 @@ export function useNeuralVoice({
     };
 
     ws.onclose = () => {
+      stopCapture(false);
       setIsConnected(false);
     };
 
@@ -201,14 +210,23 @@ export function useNeuralVoice({
       };
       rafRef.current = requestAnimationFrame(tick);
 
+      const targetWs = wsRef.current;
       const recorder = new MediaRecorder(stream);
       recorderRef.current = recorder;
       recorder.ondataavailable = ev => {
-        if (ev.data.size > 0 && wsRef.current?.readyState === WebSocket.OPEN) {
+        if (
+          ev.data.size > 0 &&
+          targetWs &&
+          wsRef.current === targetWs &&
+          targetWs.readyState === WebSocket.OPEN
+        ) {
           const encodeTask = blobToBase64(ev.data)
             .then(encoded => {
-              if (wsRef.current?.readyState === WebSocket.OPEN) {
-                wsRef.current.send(
+              if (
+                wsRef.current === targetWs &&
+                targetWs.readyState === WebSocket.OPEN
+              ) {
+                targetWs.send(
                   JSON.stringify({ type: 'audio_chunk', data: encoded })
                 );
               }

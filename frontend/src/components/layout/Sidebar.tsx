@@ -66,8 +66,11 @@ export function Sidebar({
     : sessions;
 
   useEffect(() => {
+    if (open) newChatBtnRef.current?.focus();
+  }, [open]);
+
+  useEffect(() => {
     if (!open) return;
-    newChatBtnRef.current?.focus();
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };

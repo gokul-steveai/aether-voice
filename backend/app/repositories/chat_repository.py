@@ -2,6 +2,7 @@ from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlmodel import col, select
 
+from app.core.exceptions import ValidationAppError
 from app.models.chat import ChatMessage, ChatSession
 
 
@@ -85,7 +86,16 @@ class ChatRepository:
         await self._db.commit()
 
     async def rename_session(self, session: ChatSession, title: str) -> ChatSession:
-        session.title = title.strip()
+        cleaned = title.strip()
+        stmt = select(ChatSession).where(
+            ChatSession.owner_id == session.owner_id,
+            ChatSession.title == cleaned,
+            col(ChatSession.id) != session.id,
+        )
+        duplicate = (await self._db.execute(stmt)).scalar_one_or_none()
+        if duplicate is not None:
+            raise ValidationAppError(f"Session title '{cleaned}' already exists")
+        session.title = cleaned
         self._db.add(session)
         await self._db.commit()
         await self._db.refresh(session)

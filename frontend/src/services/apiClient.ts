@@ -227,6 +227,7 @@ export class ApiClient {
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       let buffer = '';
+      let receivedTerminal = false;
 
       const processFrame = (frame: string) => {
         let eventName = 'message';
@@ -256,8 +257,10 @@ export class ApiClient {
         ) {
           callbacks.onToolEnd?.(payload.tool);
         } else if (eventName === 'done') {
+          receivedTerminal = true;
           callbacks.onDone(payload as unknown as ChatStreamDoneEvent);
         } else if (eventName === 'error') {
+          receivedTerminal = true;
           throw new ApiError(
             typeof payload.message === 'string'
               ? payload.message
@@ -282,6 +285,13 @@ export class ApiClient {
           }
         }
         if (buffer.trim()) processFrame(buffer);
+        if (!receivedTerminal) {
+          throw new ApiError(
+            'Stream ended unexpectedly before completion',
+            502,
+            'STREAM_INCOMPLETE'
+          );
+        }
       } finally {
         reader.releaseLock();
       }

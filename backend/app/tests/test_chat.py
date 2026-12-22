@@ -243,6 +243,16 @@ def test_rename_and_delete_session_ownership(client, monkeypatch) -> None:
     )
     assert r.status_code == 200
 
+    # Unauthenticated callers cannot rename or delete anonymous sessions
+    assert (
+        client.patch(
+            "/api/chat/sessions/to-rename",
+            json={"title": "anon-hijack"},
+        ).status_code
+        == 401
+    )
+    assert client.delete("/api/chat/sessions/to-rename").status_code == 401
+
     # User B cannot rename or delete User A's session
     assert (
         client.patch(

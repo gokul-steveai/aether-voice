@@ -1,3 +1,4 @@
+import asyncio
 import json
 import logging
 from collections.abc import AsyncIterator
@@ -239,6 +240,7 @@ class ChatService:
         chunks: list[str] = []
         citations: list[SourceCitation] = []
         seen_urls: set[str] = set()
+        final_answer: str | None = None
 
         try:
             async for event in agent_graph.astream_events(
@@ -266,11 +268,17 @@ class ChatService:
                         yield _format_sse("tool_end", {"tool": tool_name})
                 elif kind == "on_chain_end" and event.get("name") == "LangGraph":
                     output = data.get("output")
-                    if not chunks and isinstance(output, dict):
-                        fallback = _extract_ai_text(output.get("messages", []))
-                        if fallback:
-                            chunks.append(fallback)
-                            yield _format_sse("token", {"text": fallback})
+                    if isinstance(output, dict):
+                        extracted = _extract_ai_text(output.get("messages", []))
+                        if extracted != _FALLBACK_RESPONSE or not chunks:
+                            final_answer = extracted
+                        if not chunks and extracted:
+                            chunks.append(extracted)
+                            yield _format_sse("token", {"text": extracted})
+        except asyncio.CancelledError:
+            if chunks:
+                await self._repo.add_exchange(persisted_id, message, "".join(chunks))
+            raise
         except Exception:
             logger.exception("Streaming agent invocation failed")
             yield _format_sse(
@@ -278,7 +286,7 @@ class ChatService:
             )
             return
 
-        ai_response = "".join(chunks) or _FALLBACK_RESPONSE
+        ai_response = final_answer or "".join(chunks) or _FALLBACK_RESPONSE
         await self._repo.add_exchange(persisted_id, message, ai_response)
         yield _format_sse(
             "done",

@@ -134,7 +134,7 @@ describe('useChatStore', () => {
     ).mockResolvedValue(undefined);
 
     await useChatStore.getState().renameSession('old-title', 'new-title');
-    expect(useChatStore.getState().activeSessionId).toBe('new-title');
+    expect(useChatStore.getState().activeSessionId).toBe('1');
     expect(useChatStore.getState().sessions[0]?.title).toBe('new-title');
 
     await useChatStore.getState().deleteSession('new-title');

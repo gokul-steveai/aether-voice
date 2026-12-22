@@ -62,8 +62,10 @@ export const useAuthStore = create<AuthState>((set, get) => {
       set({ isLoading: true });
       try {
         const me = await apiClient.getMe();
+        if (get().token !== token) return;
         set({ principal: me, isLoading: false });
       } catch {
+        if (get().token !== token) return;
         if (persistToken) removeStorage(TOKEN_STORAGE_KEY);
         set({ token: null, principal: null, isLoading: false });
       }

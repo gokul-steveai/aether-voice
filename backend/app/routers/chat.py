@@ -3,7 +3,7 @@ from fastapi.responses import StreamingResponse
 
 from app.core.dependencies import get_chat_service
 from app.core.rate_limit import rate_limit_chat
-from app.core.security import Principal, get_optional_principal
+from app.core.security import Principal, get_current_principal, get_optional_principal
 from app.schemas.chat import (
     ChatMessageResponse,
     ChatRequest,
@@ -98,7 +98,7 @@ async def rename_session(
     session_id: str,
     payload: ChatSessionUpdate,
     service: ChatService = Depends(get_chat_service),
-    principal: Principal = Depends(get_optional_principal),
+    principal: Principal = Depends(get_current_principal),
 ) -> ChatSessionResponse:
     return await service.rename_session(
         session_id,
@@ -115,7 +115,7 @@ async def rename_session(
 async def delete_session(
     session_id: str,
     service: ChatService = Depends(get_chat_service),
-    principal: Principal = Depends(get_optional_principal),
+    principal: Principal = Depends(get_current_principal),
 ) -> None:
     await service.delete_session(
         session_id,

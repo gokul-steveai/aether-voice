@@ -50,6 +50,7 @@ interface ChatState {
   error: string | null;
   lastFailedPrompt: string | null;
   lastFailedMessageId: string | null;
+  lastFailedAssistantId: string | null;
   setVoiceState: (state: VoiceState) => void;
   setAudioLevel: (level: number) => void;
   setAutoSpeak: (enabled: boolean) => void;
@@ -83,6 +84,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
   error: null,
   lastFailedPrompt: null,
   lastFailedMessageId: null,
+  lastFailedAssistantId: null,
 
   setVoiceState: voiceState => set({ voiceState }),
   setAudioLevel: audioLevel => set({ audioLevel }),
@@ -113,25 +115,40 @@ export const useChatStore = create<ChatState>((set, get) => ({
       error: null,
       lastFailedPrompt: null,
       lastFailedMessageId: null,
+      lastFailedAssistantId: null,
     });
   },
   clearError: () =>
-    set({ error: null, lastFailedPrompt: null, lastFailedMessageId: null }),
-  stopGenerating: () => {
-    chatAbortController?.abort();
-    chatAbortController = null;
-    set({ isSending: false, activeTool: null, voiceState: 'idle' });
-  },
-  retryLastMessage: async () => {
-    const { lastFailedPrompt, lastFailedMessageId, isSending } = get();
-    if (!lastFailedPrompt || isSending) return;
-    set(state => ({
-      messages: lastFailedMessageId
-        ? state.messages.filter(m => m.id !== lastFailedMessageId)
-        : state.messages,
+    set({
       error: null,
       lastFailedPrompt: null,
       lastFailedMessageId: null,
+      lastFailedAssistantId: null,
+    }),
+  stopGenerating: () => {
+    chatAbortController?.abort();
+    chatAbortController = null;
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    set({ isSending: false, activeTool: null, voiceState: 'idle' });
+  },
+  retryLastMessage: async () => {
+    const {
+      lastFailedPrompt,
+      lastFailedMessageId,
+      lastFailedAssistantId,
+      isSending,
+    } = get();
+    if (!lastFailedPrompt || isSending) return;
+    set(state => ({
+      messages: state.messages.filter(
+        m => m.id !== lastFailedMessageId && m.id !== lastFailedAssistantId
+      ),
+      error: null,
+      lastFailedPrompt: null,
+      lastFailedMessageId: null,
+      lastFailedAssistantId: null,
     }));
     await get().sendMessage(lastFailedPrompt);
   },
@@ -196,7 +213,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
         activeSessionId:
           state.activeSessionId === sessionId ||
           state.activeSessionId === String(updated.id)
-            ? updated.title
+            ? String(updated.id)
             : state.activeSessionId,
       }));
     } catch (err) {
@@ -257,6 +274,8 @@ export const useChatStore = create<ChatState>((set, get) => ({
       voiceState: 'thinking',
       error: null,
       lastFailedPrompt: null,
+      lastFailedMessageId: null,
+      lastFailedAssistantId: null,
     }));
 
     chatAbortController?.abort();
@@ -320,7 +339,8 @@ export const useChatStore = create<ChatState>((set, get) => ({
           : state.messages.filter(m => m.id !== assistantId),
         error: getErrorMessage(err, 'Failed to send message'),
         lastFailedPrompt: trimmed,
-        lastFailedMessageId: streamedText ? null : userMsgId,
+        lastFailedMessageId: userMsgId,
+        lastFailedAssistantId: streamedText ? assistantId : null,
       }));
     } finally {
       if (chatAbortController === controller) {

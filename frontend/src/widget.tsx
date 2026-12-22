@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 
 import { WidgetRoot, type WidgetConfig } from './components/widget/WidgetRoot';
 import { toSafeHttpUrl } from './lib/url';
+import { useChatStore } from './store/chatStore';
 import type { ThemeMode } from './types/api';
 
 import globalsCss from './styles/globals.css?inline';
@@ -27,7 +28,13 @@ function readScriptConfig(scriptEl: HTMLScriptElement | null): WidgetConfig {
       'script[data-site-key], script[src*="widget.js"]'
     );
   const ds = target?.dataset ?? {};
-  const safeApiBase = ds.apiBase ? (toSafeHttpUrl(ds.apiBase) ?? '') : '';
+  const rawApiBase = ds.apiBase?.trim() ?? '';
+  const safeApiBase =
+    rawApiBase.startsWith('/') && !rawApiBase.startsWith('//')
+      ? rawApiBase
+      : rawApiBase
+        ? (toSafeHttpUrl(rawApiBase) ?? '')
+        : '';
   return {
     apiBaseUrl: safeApiBase.replace(/\/$/, ''),
     siteKey: ds.siteKey ?? 'pub_site_dev',
@@ -73,6 +80,8 @@ function mountWidget() {
         new CustomEvent('voice-agent-widget:theme', { detail: theme })
       ),
     destroy: () => {
+      useChatStore.getState().stopGenerating();
+      useChatStore.getState().resetChat();
       root.unmount();
       host.remove();
       delete window.VoiceAgentWidget;

@@ -80,7 +80,10 @@ def test_rag_upload_rejects_oversized_file(client, admin_headers):
 def test_chroma_rag_filters_low_relevance_results(monkeypatch) -> None:
     from langchain_core.documents import Document
 
+    from app.core.config import settings
     from app.services.rag_service import ChromaRAGService
+
+    monkeypatch.setattr(settings, "RAG_MIN_RELEVANCE_SCORE", 0.25)
 
     class _StubVectorStore:
         def similarity_search_with_score(self, query: str, k: int = 4):

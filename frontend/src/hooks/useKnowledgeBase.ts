@@ -95,6 +95,7 @@ export function useKnowledgeBase() {
 
   const search = useCallback(
     async (query: string) => {
+      setHasSearched(false);
       const results = await runBusyAction(
         () => apiClient.searchRag(query, 4),
         'Search failed',

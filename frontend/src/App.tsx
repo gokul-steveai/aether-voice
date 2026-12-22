@@ -54,6 +54,11 @@ export default function App() {
 
   const effectiveTab = isAdmin ? activeTab : 'chat';
   const principalKey = principal ? `${principal.role}:${principal.id}` : 'anon';
+  const activeSessionTitle = activeSessionId
+    ? (sessions.find(
+        s => String(s.id) === activeSessionId || s.title === activeSessionId
+      )?.title ?? activeSessionId)
+    : 'New Conversation';
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -114,7 +119,7 @@ export default function App() {
             title={
               effectiveTab === 'admin'
                 ? 'Knowledge Base Console'
-                : activeSessionId || 'New Conversation'
+                : activeSessionTitle
             }
             voiceState={voiceState}
             autoSpeak={autoSpeak}
