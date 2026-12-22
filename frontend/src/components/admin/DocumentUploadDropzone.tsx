@@ -67,11 +67,11 @@ export function DocumentUploadDropzone({
       className={cn(
         'flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-[1.5px] border-dashed px-5 py-8 text-center transition',
         isDragOver
-          ? 'border-cyan-400 bg-accent'
-          : 'border-input bg-card hover:border-cyan-400/70 hover:bg-secondary'
+          ? 'border-ring bg-accent'
+          : 'border-input bg-card hover:border-ring/70 hover:bg-secondary'
       )}
     >
-      <Upload size={24} className="text-cyan-400" />
+      <Upload size={24} className="text-accent-ink" />
       <div className="text-[14.5px] font-semibold">
         {busy ? 'Indexing document…' : 'Drop a file here or click to browse'}
       </div>

@@ -34,8 +34,8 @@ export function CitationList({ citations }: { citations: SourceCitation[] }) {
             title={item.url}
             className="inline-flex items-center gap-2 rounded-lg border border-border bg-secondary px-2.5 py-1.5 text-xs text-foreground no-underline transition hover:-translate-y-0.5 hover:border-ring hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
           >
-            <Link2 size={12} className="text-cyan-400" />
-            <span className="font-semibold text-cyan-400">{domain}</span>
+            <Link2 size={12} className="text-accent-ink" />
+            <span className="font-semibold text-accent-ink">{domain}</span>
             {label !== domain && (
               <span className="text-muted-foreground">{label}</span>
             )}

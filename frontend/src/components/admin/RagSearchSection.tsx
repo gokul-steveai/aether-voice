@@ -49,7 +49,7 @@ export function RagSearchSection({
               key={`${idx}-${String(res.metadata.source ?? '')}`}
               className="p-4 text-[13.5px]"
             >
-              <div className="mb-1.5 font-semibold text-cyan-400">
+              <div className="mb-1.5 font-semibold text-accent-ink">
                 {String(res.metadata.source ?? 'Unknown')}
               </div>
               <div className="leading-relaxed whitespace-pre-wrap text-muted-foreground">

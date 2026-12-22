@@ -86,7 +86,7 @@ export function InputComposer() {
           }
           className={cn(
             isListening &&
-              'border-emerald-400 bg-emerald-500/15 text-emerald-400 ring-4 ring-emerald-500/15'
+              'border-success-border bg-success-surface text-success ring-4 ring-success-surface'
           )}
         >
           <Mic size={17} />

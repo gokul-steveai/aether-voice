@@ -27,7 +27,7 @@ export default function KnowledgeBasePanel() {
 
   return (
     <div className="flex-1 overflow-y-auto px-5 py-6">
-      <div className="mx-auto grid max-w-[780px] gap-5">
+      <div className="mx-auto grid max-w-[var(--admin-max-width)] gap-5">
         <div>
           <h2 className="m-0 mb-1.5 text-xl font-semibold">
             Knowledge Base Management

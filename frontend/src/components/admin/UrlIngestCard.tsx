@@ -25,7 +25,7 @@ export function UrlIngestCard({ busy, onIngestUrl }: UrlIngestCardProps) {
     <Card>
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-sm">
-          <Link2 size={15} className="text-cyan-400" />
+          <Link2 size={15} className="text-accent-ink" />
           <span>Ingest Web URL</span>
         </CardTitle>
       </CardHeader>

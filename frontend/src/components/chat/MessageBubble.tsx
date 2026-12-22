@@ -46,7 +46,7 @@ export function MessageBubble({ message }: { message: ChatMessageItem }) {
         className={cn(
           'min-w-0 max-w-[min(72ch,90%)] rounded-2xl px-4 py-3 text-[14.5px] leading-relaxed break-words',
           isUser
-            ? 'rounded-br-sm bg-indigo-600 text-white shadow-lg shadow-indigo-500/25'
+            ? 'rounded-br-sm bg-primary text-primary-foreground shadow-lg shadow-[var(--button-primary-shadow)]'
             : 'rounded-bl-sm border border-border bg-card text-card-foreground shadow-md backdrop-blur-md'
         )}
       >

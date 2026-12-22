@@ -51,7 +51,7 @@ function CodeBlock({
   };
 
   return (
-    <div className="my-2.5 w-full max-w-full overflow-hidden rounded-xl border border-slate-700/40 bg-[#060911] text-slate-200">
+    <div className="my-2.5 w-full max-w-full overflow-hidden rounded-xl border border-slate-700/40 bg-surface-code text-slate-200">
       <div className="flex items-center justify-between border-b border-slate-700/40 px-3 py-1.5 font-mono-code text-[11px] text-slate-400">
         <span>{lang}</span>
         <button
@@ -87,7 +87,7 @@ export function MarkdownContent({ content }: { content: string }) {
                 href={safeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="break-all text-cyan-400 underline underline-offset-3 hover:text-cyan-300"
+                className="break-all text-accent-ink underline underline-offset-3 hover:opacity-80"
               >
                 {children}
               </a>

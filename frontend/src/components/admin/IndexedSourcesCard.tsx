@@ -31,7 +31,7 @@ export function IndexedSourcesCard({
     <Card>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
         <CardTitle className="flex items-center gap-2 text-sm">
-          <Database size={15} className="text-cyan-400" />
+          <Database size={15} className="text-accent-ink" />
           <span>Indexed Sources ({documents.length})</span>
         </CardTitle>
         <Button
@@ -79,7 +79,7 @@ export function IndexedSourcesCard({
                         href={safeUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="mt-0.5 block truncate text-xs text-cyan-400 hover:underline"
+                        className="mt-0.5 block truncate text-xs text-accent-ink hover:underline"
                       >
                         {doc.url}
                       </a>
