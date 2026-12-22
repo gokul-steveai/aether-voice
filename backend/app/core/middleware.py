@@ -14,7 +14,7 @@ _SAFE_REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 
 
 def _resolve_request_id(raw: str | None) -> str:
-    if raw and _SAFE_REQUEST_ID_RE.match(raw):
+    if raw and _SAFE_REQUEST_ID_RE.fullmatch(raw):
         return raw
     return uuid.uuid4().hex[:12]
 

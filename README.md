@@ -29,7 +29,7 @@ flowchart LR
     Chat["Chat & SSE Stream\n(/api/chat/*)"]
     RAG["Admin RAG API\n(/api/rag/*)"]
     Voice["Speech & WS Voice\n(/api/speech/*, /api/ws/voice)"]
-    Health["Health Probes\n(/health, /live, /ready)"]
+    Health["Health Probes\n(/health, /health/live, /health/ready)"]
   end
 
   subgraph Core["AI & Persistence"]
@@ -58,8 +58,8 @@ flowchart LR
 - **Agentic RAG & Tool Use:** LangGraph `StateGraph` orchestrating `rag_search_tool`, AST-safe `calculator_tool`, and `current_time_tool` with structured `SourceCitation` extraction for URL-backed answers.
 - **Real-Time SSE Streaming:** `POST /api/chat/stream` emits `token`, `tool_start`, `tool_end`, `done`, and `error` events, with `asyncio.shield` persistence on cancelled turns and `MAX_HISTORY_CHARS` token-budget trimming.
 - **Neural Voice Pipeline:** REST STT/TTS endpoints (`/api/speech/stt`, `/api/speech/tts`) powered by `faster-whisper` and `Piper` ONNX, plus hardened WebSocket voice sessions (`/api/ws/voice`) with origin checks, rate limiting, optional JWT auth, UUID session IDs, and graceful TTS/STT error handling.
-- **RAG Document Lifecycle & Security:** Supports `.pdf`, `.docx`, `.txt`, and `.md` uploads, SSRF-protected web URL ingestion (blocks private/loopback/link-local IPs and validates redirects), cosine-space **ChromaDB** relevance filtering (`RAG_MIN_RELEVANCE_SCORE`), and admin-only document listing/deletion.
-- **RBAC, Multi-Tenancy & Hardening:** HS256 JWT authentication with `admin`/`user`/`guest` roles, owner-scoped chat sessions (`PATCH`/`DELETE` require `get_current_principal`), bounded sliding-window rate limiting on login/chat/widget/WS (`TRUST_PROXY_HEADERS` support), startup validation rejecting default secrets when `APP_ENV=production`, sanitized `X-Request-ID` logging middleware, and `/health/live` + `/health/ready` probes.
+- **RAG Document Lifecycle & Security:** Supports `.pdf`, `.docx`, `.txt`, and `.md` uploads, SSRF-protected web URL ingestion (blocks private/loopback/link-local IPs and validates redirects), cosine-space **ChromaDB** relevance filtering (`RAG_MIN_RELEVANCE_SCORE`, applied to new collections — existing persisted collections retain their original distance space until re-indexed), and admin-only document listing/deletion.
+- **RBAC, Multi-Tenancy & Hardening:** HS256 JWT authentication with `admin`/`user`/`guest` roles, owner-scoped chat sessions (`PATCH`/`DELETE` require `get_current_principal`), bounded sliding-window rate limiting on login/chat/widget/WS (`TRUST_PROXY_HEADERS` applies to HTTP rate limiting; WebSocket rate limiting currently uses `websocket.client.host`), startup validation rejecting default secrets when `APP_ENV=production`, sanitized `X-Request-ID` logging middleware, and `/health/live` + `/health/ready` probes.
 
 ### Frontend (`frontend/src/`)
 - **Three-Layer Design System:** Primitive → Semantic → Component CSS custom properties in [`globals.css`](frontend/src/styles/globals.css) with dark/light theme persistence and accessible contrast tokens (`--accent-ink`, `--success`, `--warning`, `--destructive-ink`, `--surface-code`).
@@ -222,6 +222,7 @@ All checks run automatically via [`.github/workflows/ci.yml`](.github/workflows/
 
 ### Backend (`backend/`)
 ```bash
+cd backend
 uv run ruff check .
 uv run mypy app
 uv run pytest -v
@@ -230,6 +231,7 @@ uv run pytest -v
 
 ### Frontend (`frontend/`)
 ```bash
+cd frontend
 ./node_modules/.bin/oxlint
 ./node_modules/.bin/oxfmt --check
 pnpm run typecheck
