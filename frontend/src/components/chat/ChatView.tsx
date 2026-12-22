@@ -46,7 +46,7 @@ export function ChatView({ compact = false, onOpenVoiceMode }: ChatViewProps) {
         compact ? 'px-3.5 pt-4 pb-2' : 'px-5 pt-7 pb-4'
       )}
     >
-      <div className="mx-auto flex w-full min-w-0 max-w-[820px] flex-1 flex-col">
+      <div className="mx-auto flex w-full min-w-0 max-w-[var(--chat-max-width)] flex-1 flex-col">
         {error && (
           <div className="mb-4 flex items-center gap-2">
             <AlertBanner

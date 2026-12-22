@@ -38,6 +38,7 @@ class ChromaRAGService:
             client=self.chroma_client,
             embedding_function=self.embeddings,
             collection_name="documents",
+            collection_metadata={"hnsw:space": "cosine"},
         )
         self.text_splitter = RecursiveCharacterTextSplitter(
             chunk_size=settings.CHUNK_SIZE, chunk_overlap=settings.CHUNK_OVERLAP

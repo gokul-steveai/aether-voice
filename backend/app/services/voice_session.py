@@ -4,6 +4,7 @@ import base64
 import binascii
 import json
 import logging
+import uuid
 from typing import Any
 
 from fastapi import WebSocket, WebSocketDisconnect
@@ -35,7 +36,7 @@ class VoiceSession:
         self._tts = tts
         self._owner_id = owner_id
         self._is_admin = is_admin
-        self.session_id = f"voice_{id(websocket)}"
+        self.session_id = f"voice_{uuid.uuid4().hex}"
         self._audio_buffer: list[bytes] = []
         self._buffered_bytes = 0
 
@@ -74,7 +75,13 @@ class VoiceSession:
             }
         )
         await self.send_status("speaking")
-        audio_bytes = await self._tts.synthesize(response.message)
+        try:
+            audio_bytes = await self._tts.synthesize(response.message)
+        except Exception:
+            logger.exception("Voice TTS synthesis failed")
+            await self.send_error("Failed to synthesize assistant audio")
+            await self.send_status("idle")
+            return
         encoded = base64.b64encode(audio_bytes).decode("ascii")
         await self.send_message({"type": "audio_chunk", "data": encoded})
         await self.send_status("idle")
@@ -101,6 +108,11 @@ class VoiceSession:
             transcript = await self._stt.transcribe(combined_audio)
         except ValueError as err:
             await self.send_error(f"Invalid audio: {err}")
+            await self.send_status("idle")
+            return
+        except Exception:
+            logger.exception("Voice STT transcription failed")
+            await self.send_error("Failed to transcribe audio")
             await self.send_status("idle")
             return
 

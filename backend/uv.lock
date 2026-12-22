@@ -317,6 +317,7 @@ version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
     { name = "aiosqlite" },
+    { name = "bcrypt" },
     { name = "fastapi", extra = ["standard"] },
     { name = "faster-whisper" },
     { name = "greenlet" },
@@ -350,6 +351,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "aiosqlite", specifier = ">=0.22.1" },
+    { name = "bcrypt", specifier = ">=4.0.0" },
     { name = "fastapi", extras = ["standard"], specifier = ">=0.166.0" },
     { name = "faster-whisper", specifier = ">=1.1.0" },
     { name = "greenlet", specifier = ">=3.5.6" },

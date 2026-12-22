@@ -277,7 +277,9 @@ class ChatService:
                             yield _format_sse("token", {"text": extracted})
         except asyncio.CancelledError:
             if chunks:
-                await self._repo.add_exchange(persisted_id, message, "".join(chunks))
+                await asyncio.shield(
+                    self._repo.add_exchange(persisted_id, message, "".join(chunks))
+                )
             raise
         except Exception:
             logger.exception("Streaming agent invocation failed")

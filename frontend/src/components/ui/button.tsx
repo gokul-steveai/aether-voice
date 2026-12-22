@@ -10,7 +10,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          'bg-gradient-to-br from-indigo-600 to-indigo-500 text-primary-foreground shadow-md shadow-indigo-500/25 hover:brightness-110',
+          'bg-primary text-primary-foreground shadow-md shadow-[color:var(--button-primary-shadow)] hover:bg-primary-hover',
         secondary:
           'border border-border bg-secondary text-secondary-foreground hover:bg-muted',
         outline:

@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    name: Backend (ruff, mypy, pytest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Install dependencies
+        run: uv sync --frozen --dev
+      - name: Lint with ruff
+        run: uv run ruff check .
+      - name: Type-check with mypy
+        run: uv run mypy app
+      - name: Run tests
+        run: uv run pytest -v
+
+  frontend:
+    name: Frontend (oxlint, oxfmt, tsc, vitest, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Lint with oxlint
+        run: ./node_modules/.bin/oxlint
+      - name: Check formatting with oxfmt
+        run: ./node_modules/.bin/oxfmt --check
+      - name: Type-check
+        run: pnpm run typecheck
+      - name: Run tests
+        run: pnpm test
+      - name: Build app
+        run: pnpm run build
+      - name: Build widget
+        run: pnpm run build:widget

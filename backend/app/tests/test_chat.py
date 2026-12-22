@@ -292,3 +292,20 @@ def test_rename_and_delete_session_ownership(client, monkeypatch) -> None:
         ).status_code
         == 404
     )
+
+
+def test_health_probes_and_request_id_sanitization(client) -> None:
+    live = client.get("/health/live", headers={"X-Request-ID": "bad\nheader"})
+    assert live.status_code == 200
+    assert live.json()["status"] == "ok"
+    assert "\n" not in live.headers["X-Request-ID"]
+
+    trailing = client.get("/health/live", headers={"X-Request-ID": "req-123\n"})
+    assert trailing.status_code == 200
+    assert trailing.headers["X-Request-ID"] != "req-123\n"
+    assert "\n" not in trailing.headers["X-Request-ID"]
+
+    ready = client.get("/health/ready", headers={"X-Request-ID": "req-123"})
+    assert ready.status_code == 200
+    assert ready.json()["status"] == "ok"
+    assert ready.headers["X-Request-ID"] == "req-123"

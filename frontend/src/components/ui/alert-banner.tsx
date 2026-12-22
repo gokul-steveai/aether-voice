@@ -21,8 +21,8 @@ export function AlertBanner({
       className={cn(
         'flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-[13px]',
         variant === 'error'
-          ? 'border-rose-500/35 bg-rose-500/12 text-rose-400'
-          : 'border-emerald-500/35 bg-emerald-500/12 text-emerald-400',
+          ? 'border-destructive-border bg-destructive-surface text-destructive-ink'
+          : 'border-success-border bg-success-surface text-success',
         className
       )}
     >

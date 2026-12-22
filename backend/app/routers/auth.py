@@ -14,7 +14,11 @@ from app.services.auth_service import AuthService
 router = APIRouter(prefix="/api/auth", tags=["Auth"])
 
 
-@router.post("/login", response_model=TokenResponse)
+@router.post(
+    "/login",
+    response_model=TokenResponse,
+    dependencies=[Depends(rate_limit_chat)],
+)
 async def login(
     request: LoginRequest,
     service: AuthService = Depends(get_auth_service),
