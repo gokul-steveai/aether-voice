@@ -1,11 +1,13 @@
-import { Mic, Send, X } from 'lucide-react';
+import { Mic, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useState } from 'react';
 
 import { AlertBanner } from '@/components/ui/alert-banner';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { useVoiceInput } from '@/hooks/useVoiceInput';
+import { useNeuralVoice } from '@/hooks/useNeuralVoice';
 import { useChatStore } from '@/store/chatStore';
+import type { SourceCitation } from '@/types/api';
 
 import { VoiceOrb } from './VoiceOrb';
 import { VoiceStatusBadge } from './VoiceStatusBadge';
@@ -22,33 +24,38 @@ export function VoiceStageOverlay({ open, onClose }: VoiceStageOverlayProps) {
   const isSending = useChatStore(s => s.isSending);
   const setVoiceState = useChatStore(s => s.setVoiceState);
   const setAudioLevel = useChatStore(s => s.setAudioLevel);
-  const setAutoSpeak = useChatStore(s => s.setAutoSpeak);
-  const sendMessage = useChatStore(s => s.sendMessage);
+  const appendVoiceExchange = useChatStore(s => s.appendVoiceExchange);
+  const loadSessions = useChatStore(s => s.loadSessions);
   const [liveTranscript, setLiveTranscript] = useState('');
 
   const handleTranscript = useCallback((text: string) => {
     setLiveTranscript(text);
   }, []);
 
-  const handleStateChange = useCallback(
-    (listening: boolean) => {
-      setVoiceState(listening ? 'listening' : 'idle');
+  const handleExchange = useCallback(
+    (userText: string, assistantText: string, citations: SourceCitation[]) => {
+      appendVoiceExchange(userText, assistantText, citations);
+      void loadSessions();
+      setLiveTranscript('');
     },
-    [setVoiceState]
+    [appendVoiceExchange, loadSessions]
   );
 
-  const { isListening, voiceError, toggle, stop } = useVoiceInput({
-    onTranscript: handleTranscript,
-    onAudioLevel: setAudioLevel,
-    onStateChange: handleStateChange,
-  });
+  const { isConnected, isListening, voiceError, toggle, stop } = useNeuralVoice(
+    {
+      enabled: open,
+      onStateChange: setVoiceState,
+      onAudioLevel: setAudioLevel,
+      onTranscript: handleTranscript,
+      onExchange: handleExchange,
+    }
+  );
 
   useEffect(() => {
     if (!open) {
       stop();
       return;
     }
-    setAutoSpeak(true);
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
@@ -57,19 +64,11 @@ export function VoiceStageOverlay({ open, onClose }: VoiceStageOverlayProps) {
       window.removeEventListener('keydown', onKeyDown);
       stop();
     };
-  }, [onClose, open, setAutoSpeak, stop]);
+  }, [onClose, open, stop]);
 
   const lastAssistant = [...messages]
     .reverse()
     .find(m => m.role === 'assistant');
-
-  const handleSendSpoken = async () => {
-    const text = liveTranscript.trim();
-    if (!text || isSending) return;
-    stop();
-    setLiveTranscript('');
-    await sendMessage(text);
-  };
 
   return (
     <AnimatePresence>
@@ -89,11 +88,19 @@ export function VoiceStageOverlay({ open, onClose }: VoiceStageOverlayProps) {
           }}
         >
           <div className="flex w-full max-w-[720px] items-center justify-between">
-            <VoiceStatusBadge
-              state={voiceState}
-              prefix="Voice Mode"
-              className="border-white/15 bg-white/10 text-slate-200"
-            />
+            <div className="flex items-center gap-2">
+              <VoiceStatusBadge
+                state={voiceState}
+                prefix="Voice Mode"
+                className="border-white/15 bg-white/10 text-slate-200"
+              />
+              <Badge
+                variant="outline"
+                className="border-white/15 bg-white/5 text-slate-300"
+              >
+                {isConnected ? 'Neural Voice Ready' : 'Connecting…'}
+              </Badge>
+            </div>
             <Button
               variant="secondary"
               size="icon"
@@ -122,7 +129,7 @@ export function VoiceStageOverlay({ open, onClose }: VoiceStageOverlayProps) {
                 <span className="text-slate-400">
                   Listening… speak naturally
                 </span>
-              ) : isSending ? (
+              ) : isSending || voiceState === 'thinking' ? (
                 <span className="text-violet-300">
                   Thinking & searching knowledge base…
                 </span>
@@ -146,21 +153,11 @@ export function VoiceStageOverlay({ open, onClose }: VoiceStageOverlayProps) {
               size="lg"
               variant={isListening ? 'secondary' : 'default'}
               onClick={toggle}
+              disabled={!isConnected}
             >
               <Mic size={18} />
-              <span>{isListening ? 'Pause Mic' : 'Start Speaking'}</span>
+              <span>{isListening ? 'Send Voice' : 'Start Speaking'}</span>
             </Button>
-
-            {liveTranscript.trim() && (
-              <Button
-                size="lg"
-                onClick={() => void handleSendSpoken()}
-                disabled={isSending}
-              >
-                <Send size={16} />
-                <span>Send Prompt</span>
-              </Button>
-            )}
           </div>
         </motion.div>
       )}

@@ -1,30 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-interface SpeechRecognitionAlternativeLike {
-  transcript: string;
-}
-
-interface SpeechRecognitionResultLike {
-  isFinal: boolean;
-  0: SpeechRecognitionAlternativeLike;
-}
-
-interface SpeechRecognitionEventLike extends Event {
-  results: ArrayLike<SpeechRecognitionResultLike>;
-}
-
-interface SpeechRecognitionLike extends EventTarget {
-  continuous: boolean;
-  interimResults: boolean;
-  lang: string;
-  start: () => void;
-  stop: () => void;
-  onresult: ((ev: SpeechRecognitionEventLike) => void) | null;
-  onerror: ((ev: Event & { error?: string }) => void) | null;
-  onend: (() => void) | null;
-}
-
-type SpeechRecognitionCtor = new () => SpeechRecognitionLike;
+import type { SpeechRecognitionLike } from '@/types/speech';
 
 interface UseVoiceInputOptions {
   onTranscript: (text: string) => void;
@@ -94,11 +70,7 @@ export function useVoiceInput({
       };
       rafRef.current = requestAnimationFrame(tick);
 
-      const win = window as unknown as {
-        SpeechRecognition?: SpeechRecognitionCtor;
-        webkitSpeechRecognition?: SpeechRecognitionCtor;
-      };
-      const Ctor = win.SpeechRecognition ?? win.webkitSpeechRecognition;
+      const Ctor = window.SpeechRecognition ?? window.webkitSpeechRecognition;
       if (Ctor) {
         const rec = new Ctor();
         rec.continuous = true;

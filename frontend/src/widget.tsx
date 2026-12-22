@@ -2,9 +2,12 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { WidgetRoot, type WidgetConfig } from './components/widget/WidgetRoot';
+import { toSafeHttpUrl } from './lib/url';
+import { useChatStore } from './store/chatStore';
 import type { ThemeMode } from './types/api';
 
 import globalsCss from './styles/globals.css?inline';
+import katexCss from 'katex/dist/katex.min.css?inline';
 
 declare global {
   interface Window {
@@ -13,6 +16,7 @@ declare global {
       close: () => void;
       toggle: () => void;
       setTheme: (theme: ThemeMode) => void;
+      destroy: () => void;
     };
   }
 }
@@ -24,8 +28,15 @@ function readScriptConfig(scriptEl: HTMLScriptElement | null): WidgetConfig {
       'script[data-site-key], script[src*="widget.js"]'
     );
   const ds = target?.dataset ?? {};
+  const rawApiBase = ds.apiBase?.trim() ?? '';
+  const safeApiBase =
+    rawApiBase.startsWith('/') && !rawApiBase.startsWith('//')
+      ? rawApiBase
+      : rawApiBase
+        ? (toSafeHttpUrl(rawApiBase) ?? '')
+        : '';
   return {
-    apiBaseUrl: ds.apiBase ?? '',
+    apiBaseUrl: safeApiBase.replace(/\/$/, ''),
     siteKey: ds.siteKey ?? 'pub_site_dev',
     theme: ds.theme === 'light' ? 'light' : 'dark',
     position: ds.position === 'bottom-left' ? 'bottom-left' : 'bottom-right',
@@ -43,14 +54,15 @@ function mountWidget() {
   const shadow = host.attachShadow({ mode: 'open' });
 
   const styleEl = document.createElement('style');
-  styleEl.textContent = globalsCss;
+  styleEl.textContent = `${katexCss}\n${globalsCss}`;
   shadow.appendChild(styleEl);
 
   const mountPoint = document.createElement('div');
   shadow.appendChild(mountPoint);
   document.body.appendChild(host);
 
-  createRoot(mountPoint).render(
+  const root = createRoot(mountPoint);
+  root.render(
     <StrictMode>
       <WidgetRoot config={config} />
     </StrictMode>
@@ -67,6 +79,13 @@ function mountWidget() {
       window.dispatchEvent(
         new CustomEvent('voice-agent-widget:theme', { detail: theme })
       ),
+    destroy: () => {
+      useChatStore.getState().stopGenerating();
+      useChatStore.getState().resetChat();
+      root.unmount();
+      host.remove();
+      delete window.VoiceAgentWidget;
+    },
   };
 }
 

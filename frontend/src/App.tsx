@@ -43,6 +43,8 @@ export default function App() {
   const loadSessions = useChatStore(s => s.loadSessions);
   const resetChat = useChatStore(s => s.resetChat);
   const selectSession = useChatStore(s => s.selectSession);
+  const renameSession = useChatStore(s => s.renameSession);
+  const deleteSession = useChatStore(s => s.deleteSession);
 
   const [activeTab, setActiveTab] = useState<'chat' | 'admin'>('chat');
   const [loginOpen, setLoginOpen] = useState(false);
@@ -52,6 +54,11 @@ export default function App() {
 
   const effectiveTab = isAdmin ? activeTab : 'chat';
   const principalKey = principal ? `${principal.role}:${principal.id}` : 'anon';
+  const activeSessionTitle = activeSessionId
+    ? (sessions.find(
+        s => String(s.id) === activeSessionId || s.title === activeSessionId
+      )?.title ?? activeSessionId)
+    : 'New Conversation';
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -60,7 +67,18 @@ export default function App() {
 
   useEffect(() => {
     void hydrate();
-  }, [hydrate]);
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== 'voice_agent_auth_token') return;
+      if (!e.newValue) {
+        logout();
+      } else {
+        useAuthStore.setState({ token: e.newValue });
+        void hydrate();
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [hydrate, logout]);
 
   useEffect(() => {
     resetChat();
@@ -86,6 +104,8 @@ export default function App() {
           onClose={() => setSidebarOpen(false)}
           onToggleTheme={() => setTheme(t => (t === 'dark' ? 'light' : 'dark'))}
           onSelectSession={handleSelectSession}
+          onRenameSession={(id, title) => void renameSession(id, title)}
+          onDeleteSession={id => void deleteSession(id)}
           onToggleAdminTab={() => {
             setActiveTab(t => (t === 'admin' ? 'chat' : 'admin'));
             setSidebarOpen(false);
@@ -99,7 +119,7 @@ export default function App() {
             title={
               effectiveTab === 'admin'
                 ? 'Knowledge Base Console'
-                : activeSessionId || 'New Conversation'
+                : activeSessionTitle
             }
             voiceState={voiceState}
             autoSpeak={autoSpeak}

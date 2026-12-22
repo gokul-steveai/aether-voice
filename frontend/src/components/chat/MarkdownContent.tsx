@@ -1,9 +1,11 @@
 import { Check, Copy } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Markdown from 'react-markdown';
 import rehypeKatex from 'rehype-katex';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
+
+import { toSafeHttpUrl } from '@/lib/url';
 
 function normalizeMarkdown(raw: string): string {
   const parts = raw.split(/(```[\s\S]*?```)/g);
@@ -27,13 +29,25 @@ function CodeBlock({
   children: ReactNode;
 }) {
   const [copied, setCopied] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lang = /language-([\w-]+)/.exec(className ?? '')?.[1] ?? 'code';
   const rawCode = String(children).replace(/\n$/, '');
 
-  const handleCopy = () => {
-    void navigator.clipboard?.writeText(rawCode);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard?.writeText(rawCode);
+      setCopied(true);
+      if (timerRef.current) clearTimeout(timerRef.current);
+      timerRef.current = setTimeout(() => setCopied(false), 1500);
+    } catch {
+      // Ignore clipboard permission errors
+    }
   };
 
   return (
@@ -42,7 +56,7 @@ function CodeBlock({
         <span>{lang}</span>
         <button
           type="button"
-          onClick={handleCopy}
+          onClick={() => void handleCopy()}
           className="inline-flex cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 text-slate-300 transition hover:bg-slate-800 hover:text-white"
         >
           {copied ? <Check size={12} /> : <Copy size={12} />}
@@ -65,16 +79,20 @@ export function MarkdownContent({ content }: { content: string }) {
         remarkPlugins={[remarkGfm, remarkMath]}
         rehypePlugins={[rehypeKatex]}
         components={{
-          a: ({ href, children }) => (
-            <a
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="break-all text-cyan-400 underline underline-offset-3 hover:text-cyan-300"
-            >
-              {children}
-            </a>
-          ),
+          a: ({ href, children }) => {
+            const safeUrl = toSafeHttpUrl(href);
+            if (!safeUrl) return <span>{children}</span>;
+            return (
+              <a
+                href={safeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="break-all text-cyan-400 underline underline-offset-3 hover:text-cyan-300"
+              >
+                {children}
+              </a>
+            );
+          },
           table: ({ children }) => (
             <div className="my-3 w-full max-w-full overflow-x-auto rounded-xl border border-border bg-background/40">
               <table className="w-full border-collapse text-left text-[13px]">

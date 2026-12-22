@@ -166,3 +166,129 @@ def test_history_trimmed_by_char_budget() -> None:
     ]
     msgs = _to_langchain_messages(rows, max_chars=100)
     assert [m.content for m in msgs] == ["b" * 80, "latest-question"]
+
+
+def test_chat_stream_emits_tokens_tool_events_and_citations(
+    client, monkeypatch
+) -> None:
+    async def _fake_astream_events(payload, config=None, version="v2"):
+        yield {"event": "on_tool_start", "name": "rag_search_tool", "data": {}}
+        yield {
+            "event": "on_tool_end",
+            "name": "rag_search_tool",
+            "data": {
+                "output": ToolMessage(
+                    content="doc",
+                    tool_call_id="c1",
+                    artifact=[
+                        {
+                            "source": "https://example.com/guide",
+                            "url": "https://example.com/guide",
+                            "title": "Guide",
+                        }
+                    ],
+                )
+            },
+        }
+        yield {
+            "event": "on_chat_model_stream",
+            "name": "ChatOpenAI",
+            "data": {"chunk": AIMessage(content="Hello ")},
+        }
+        yield {
+            "event": "on_chat_model_stream",
+            "name": "ChatOpenAI",
+            "data": {"chunk": AIMessage(content="world")},
+        }
+
+    monkeypatch.setattr(
+        "app.services.chat_service.agent_graph.astream_events",
+        _fake_astream_events,
+    )
+
+    resp = client.post(
+        "/api/chat/stream",
+        json={"message": "hi", "session_id": "stream-test"},
+    )
+    assert resp.status_code == 200
+    assert resp.headers["content-type"].startswith("text/event-stream")
+    body = resp.text
+    assert "event: tool_start" in body
+    assert '"tool": "rag_search_tool"' in body
+    assert "event: token" in body
+    assert '"text": "Hello "' in body
+    assert "event: done" in body
+    assert '"https://example.com/guide"' in body
+
+    history = client.get("/api/chat/sessions/stream-test/messages")
+    assert history.status_code == 200
+    assert [m["content"] for m in history.json()] == ["hi", "Hello world"]
+
+
+def test_rename_and_delete_session_ownership(client, monkeypatch) -> None:
+    async def _fake_ainvoke(payload, config=None):
+        return {"messages": [AIMessage(content="ok")]}
+
+    monkeypatch.setattr("app.services.chat_service.agent_graph.ainvoke", _fake_ainvoke)
+
+    token_a = create_access_token("owner-a", "user")
+    token_b = create_access_token("owner-b", "user")
+    headers_a = {"Authorization": f"Bearer {token_a}"}
+    headers_b = {"Authorization": f"Bearer {token_b}"}
+
+    r = client.post(
+        "/api/chat",
+        json={"message": "hello", "session_id": "to-rename"},
+        headers=headers_a,
+    )
+    assert r.status_code == 200
+
+    # Unauthenticated callers cannot rename or delete anonymous sessions
+    assert (
+        client.patch(
+            "/api/chat/sessions/to-rename",
+            json={"title": "anon-hijack"},
+        ).status_code
+        == 401
+    )
+    assert client.delete("/api/chat/sessions/to-rename").status_code == 401
+
+    # User B cannot rename or delete User A's session
+    assert (
+        client.patch(
+            "/api/chat/sessions/to-rename",
+            json={"title": "hijacked"},
+            headers=headers_b,
+        ).status_code
+        == 404
+    )
+    assert (
+        client.delete("/api/chat/sessions/to-rename", headers=headers_b).status_code
+        == 404
+    )
+
+    # Blank/whitespace title is rejected with 422
+    blank_resp = client.patch(
+        "/api/chat/sessions/to-rename",
+        json={"title": "   "},
+        headers=headers_a,
+    )
+    assert blank_resp.status_code == 422
+
+    # User A can rename and then delete their session
+    renamed = client.patch(
+        "/api/chat/sessions/to-rename",
+        json={"title": "renamed-session"},
+        headers=headers_a,
+    )
+    assert renamed.status_code == 200
+    assert renamed.json()["title"] == "renamed-session"
+
+    deleted = client.delete("/api/chat/sessions/renamed-session", headers=headers_a)
+    assert deleted.status_code == 204
+    assert (
+        client.get(
+            "/api/chat/sessions/renamed-session/messages", headers=headers_a
+        ).status_code
+        == 404
+    )

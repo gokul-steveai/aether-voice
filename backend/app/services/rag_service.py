@@ -78,13 +78,22 @@ class ChromaRAGService:
         )
         return await self._index_documents([lc_doc])
 
+    def _similarity_search_sync(self, query: str, k: int) -> list[LangChainDocument]:
+        scored = self.vector_store.similarity_search_with_score(query, k=k)
+        min_score = settings.RAG_MIN_RELEVANCE_SCORE
+        if min_score <= 0:
+            return [doc for doc, _ in scored]
+        return [
+            doc
+            for doc, distance in scored
+            if (1.0 - float(distance) / 2.0) >= min_score
+        ]
+
     async def similarity_search(
         self, query: str, k: int = 4
     ) -> list[LangChainDocument]:
         loop = asyncio.get_running_loop()
-        return await loop.run_in_executor(
-            None, self.vector_store.similarity_search, query, k
-        )
+        return await loop.run_in_executor(None, self._similarity_search_sync, query, k)
 
     def _list_documents_sync(self) -> list[RAGDocumentInfo]:
         raw = self.vector_store.get(include=["metadatas"])

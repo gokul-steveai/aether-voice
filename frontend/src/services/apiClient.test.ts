@@ -83,4 +83,37 @@ describe('ApiClient', () => {
     await assertion;
     vi.useRealTimers();
   });
+
+  it('parses SSE events in streamChat', async () => {
+    const ssePayload = [
+      'event: tool_start\ndata: {"tool":"rag_search_tool"}\n\n',
+      'event: token\ndata: {"text":"Hello "}\n\n',
+      'event: token\ndata: {"text":"world"}\n\n',
+      'event: done\ndata: {"session_id":"s1","citations":[],"timestamp":"2026-01-01T00:00:00Z"}\n\n',
+    ].join('');
+
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(ssePayload, {
+        status: 200,
+        headers: { 'Content-Type': 'text/event-stream' },
+      })
+    );
+
+    const tokens: string[] = [];
+    const tools: string[] = [];
+    let doneSession = '';
+
+    const client = new ApiClient();
+    await client.streamChat('hi', null, {
+      onToken: t => tokens.push(t),
+      onToolStart: tool => tools.push(tool),
+      onDone: payload => {
+        doneSession = payload.session_id;
+      },
+    });
+
+    expect(tools).toEqual(['rag_search_tool']);
+    expect(tokens.join('')).toBe('Hello world');
+    expect(doneSession).toBe('s1');
+  });
 });

@@ -1,6 +1,6 @@
 from datetime import UTC, datetime
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class SourceCitation(BaseModel):
@@ -23,6 +23,18 @@ class ChatResponse(BaseModel):
 
 class ChatSessionCreate(BaseModel):
     title: str = "New Chat"
+
+
+class ChatSessionUpdate(BaseModel):
+    title: str = Field(min_length=1, max_length=120)
+
+    @field_validator("title")
+    @classmethod
+    def _strip_title(cls, value: str) -> str:
+        stripped = value.strip()
+        if not stripped:
+            raise ValueError("Session title must not be blank")
+        return stripped
 
 
 class ChatSessionResponse(BaseModel):

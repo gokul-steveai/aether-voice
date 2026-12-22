@@ -1,4 +1,4 @@
-import { Mic, Send } from 'lucide-react';
+import { Mic, Send, Square } from 'lucide-react';
 import {
   useCallback,
   useEffect,
@@ -17,6 +17,7 @@ import { useChatStore } from '@/store/chatStore';
 
 export function InputComposer() {
   const sendMessage = useChatStore(s => s.sendMessage);
+  const stopGenerating = useChatStore(s => s.stopGenerating);
   const isSending = useChatStore(s => s.isSending);
   const audioLevel = useChatStore(s => s.audioLevel);
   const setVoiceState = useChatStore(s => s.setVoiceState);
@@ -108,14 +109,26 @@ export function InputComposer() {
           className="max-h-36 flex-1 px-1 py-1.5 text-[14.5px]"
         />
 
-        <Button
-          size="icon"
-          onClick={() => void submit()}
-          disabled={isSending || !text.trim()}
-          aria-label="Send message"
-        >
-          <Send size={16} />
-        </Button>
+        {isSending ? (
+          <Button
+            size="icon"
+            variant="destructive"
+            onClick={stopGenerating}
+            aria-label="Stop generating"
+            title="Stop generating"
+          >
+            <Square size={14} />
+          </Button>
+        ) : (
+          <Button
+            size="icon"
+            onClick={() => void submit()}
+            disabled={!text.trim()}
+            aria-label="Send message"
+          >
+            <Send size={16} />
+          </Button>
+        )}
       </div>
     </div>
   );

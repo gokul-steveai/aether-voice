@@ -26,6 +26,19 @@ export interface ChatResponse {
   timestamp: string;
 }
 
+export interface ChatStreamDoneEvent {
+  session_id: string;
+  citations: SourceCitation[];
+  timestamp: string;
+}
+
+export interface ChatStreamCallbacks {
+  onToken: (text: string) => void;
+  onToolStart?: (tool: string) => void;
+  onToolEnd?: (tool: string) => void;
+  onDone: (payload: ChatStreamDoneEvent) => void;
+}
+
 export interface ChatSessionSummary {
   id: number;
   title: string;

@@ -3,6 +3,8 @@ import type {
   ChatHistoryMessageDTO,
   ChatResponse,
   ChatSessionSummary,
+  ChatStreamCallbacks,
+  ChatStreamDoneEvent,
   Principal,
   RAGDeleteResponse,
   RAGDocumentInfo,
@@ -45,11 +47,7 @@ export class ApiClient {
     this.baseUrl = baseUrl.replace(/\/$/, '');
   }
 
-  private async request<T>(
-    path: string,
-    init: RequestInit = {},
-    timeoutMs = DEFAULT_TIMEOUT_MS
-  ): Promise<T> {
+  private buildHeaders(init: RequestInit): Headers {
     const headers = new Headers(init.headers);
     const token = this.getToken();
     if (token) {
@@ -58,9 +56,38 @@ export class ApiClient {
     if (!(init.body instanceof FormData) && !headers.has('Content-Type')) {
       headers.set('Content-Type', 'application/json');
     }
+    return headers;
+  }
 
+  private async toApiError(res: Response): Promise<ApiError> {
+    if (res.status === 401) {
+      this.onUnauthorized?.();
+    }
+    let message = `Request failed (${res.status})`;
+    let code = 'HTTP_ERROR';
+    try {
+      const body = (await res.json()) as ApiErrorEnvelope;
+      if (body.error) {
+        message = body.error.message;
+        code = body.error.code;
+      } else if (body.detail) {
+        message = body.detail;
+      }
+    } catch {
+      // Ignore JSON parse errors on non-JSON error bodies
+    }
+    return new ApiError(message, res.status, code);
+  }
+
+  private createTimeoutSignal(
+    externalSignal: AbortSignal | undefined,
+    timeoutMs: number
+  ): {
+    signal: AbortSignal;
+    didTimeout: () => boolean;
+    cleanup: () => void;
+  } {
     const controller = new AbortController();
-    const externalSignal = init.signal;
     let timedOut = false;
 
     const onExternalAbort = () => controller.abort();
@@ -79,35 +106,44 @@ export class ApiClient {
       controller.abort();
     }, timeoutMs);
 
+    return {
+      signal: controller.signal,
+      didTimeout: () => timedOut,
+      cleanup: () => {
+        clearTimeout(timer);
+        externalSignal?.removeEventListener('abort', onExternalAbort);
+      },
+    };
+  }
+
+  private async request<T>(
+    path: string,
+    init: RequestInit = {},
+    timeoutMs = DEFAULT_TIMEOUT_MS
+  ): Promise<T> {
+    const headers = this.buildHeaders(init);
+    const { signal, didTimeout, cleanup } = this.createTimeoutSignal(
+      init.signal ?? undefined,
+      timeoutMs
+    );
+
     try {
       const res = await fetch(`${this.baseUrl}${path}`, {
         ...init,
         headers,
-        signal: controller.signal,
+        signal,
       });
 
       if (!res.ok) {
-        if (res.status === 401) {
-          this.onUnauthorized?.();
-        }
-        let message = `Request failed (${res.status})`;
-        let code = 'HTTP_ERROR';
-        try {
-          const body = (await res.json()) as ApiErrorEnvelope;
-          if (body.error) {
-            message = body.error.message;
-            code = body.error.code;
-          } else if (body.detail) {
-            message = body.detail;
-          }
-        } catch {
-          // Ignore JSON parse errors on non-JSON error bodies
-        }
-        throw new ApiError(message, res.status, code);
+        throw await this.toApiError(res);
       }
-      return (await res.json()) as T;
+      if (res.status === 204) {
+        return undefined as T;
+      }
+      const text = await res.text();
+      return (text ? JSON.parse(text) : undefined) as T;
     } catch (err) {
-      if (timedOut) {
+      if (didTimeout()) {
         throw new ApiError(
           'Request timed out. Please try again.',
           408,
@@ -116,8 +152,7 @@ export class ApiClient {
       }
       throw err;
     } finally {
-      clearTimeout(timer);
-      externalSignal?.removeEventListener('abort', onExternalAbort);
+      cleanup();
     }
   }
 
@@ -139,15 +174,139 @@ export class ApiClient {
     return this.request<Principal>('/api/auth/me');
   }
 
-  sendChat(message: string, sessionId?: string | null): Promise<ChatResponse> {
+  sendChat(
+    message: string,
+    sessionId?: string | null,
+    signal?: AbortSignal
+  ): Promise<ChatResponse> {
     return this.request<ChatResponse>(
       '/api/chat',
       {
         method: 'POST',
         body: JSON.stringify({ message, session_id: sessionId ?? null }),
+        signal,
       },
       LONG_TIMEOUT_MS
     );
+  }
+
+  async streamChat(
+    message: string,
+    sessionId: string | null | undefined,
+    callbacks: ChatStreamCallbacks,
+    signal?: AbortSignal
+  ): Promise<void> {
+    const {
+      signal: streamSignal,
+      didTimeout,
+      cleanup,
+    } = this.createTimeoutSignal(signal, LONG_TIMEOUT_MS);
+
+    const init: RequestInit = {
+      method: 'POST',
+      body: JSON.stringify({ message, session_id: sessionId ?? null }),
+      signal: streamSignal,
+    };
+
+    try {
+      const res = await fetch(`${this.baseUrl}/api/chat/stream`, {
+        ...init,
+        headers: this.buildHeaders(init),
+      });
+      if (!res.ok) {
+        throw await this.toApiError(res);
+      }
+      if (!res.body) {
+        throw new ApiError(
+          'Streaming response body unavailable',
+          502,
+          'NO_BODY'
+        );
+      }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      let receivedTerminal = false;
+
+      const processFrame = (frame: string) => {
+        let eventName = 'message';
+        const dataLines: string[] = [];
+        for (const line of frame.split('\n')) {
+          if (line.startsWith('event:')) {
+            eventName = line.slice(6).trim();
+          } else if (line.startsWith('data:')) {
+            dataLines.push(line.slice(5).trim());
+          }
+        }
+        if (dataLines.length === 0) return;
+        const payload = JSON.parse(dataLines.join('\n')) as Record<
+          string,
+          unknown
+        >;
+        if (eventName === 'token' && typeof payload.text === 'string') {
+          callbacks.onToken(payload.text);
+        } else if (
+          eventName === 'tool_start' &&
+          typeof payload.tool === 'string'
+        ) {
+          callbacks.onToolStart?.(payload.tool);
+        } else if (
+          eventName === 'tool_end' &&
+          typeof payload.tool === 'string'
+        ) {
+          callbacks.onToolEnd?.(payload.tool);
+        } else if (eventName === 'done') {
+          receivedTerminal = true;
+          callbacks.onDone(payload as unknown as ChatStreamDoneEvent);
+        } else if (eventName === 'error') {
+          receivedTerminal = true;
+          throw new ApiError(
+            typeof payload.message === 'string'
+              ? payload.message
+              : 'Streaming error',
+            502,
+            'STREAM_ERROR'
+          );
+        }
+      };
+
+      try {
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder
+            .decode(value, { stream: true })
+            .replace(/\r\n/g, '\n');
+          const frames = buffer.split('\n\n');
+          buffer = frames.pop() ?? '';
+          for (const frame of frames) {
+            if (frame.trim()) processFrame(frame);
+          }
+        }
+        if (buffer.trim()) processFrame(buffer);
+        if (!receivedTerminal) {
+          throw new ApiError(
+            'Stream ended unexpectedly before completion',
+            502,
+            'STREAM_INCOMPLETE'
+          );
+        }
+      } finally {
+        reader.releaseLock();
+      }
+    } catch (err) {
+      if (didTimeout()) {
+        throw new ApiError(
+          'Request timed out. Please try again.',
+          408,
+          'TIMEOUT'
+        );
+      }
+      throw err;
+    } finally {
+      cleanup();
+    }
   }
 
   listSessions(signal?: AbortSignal): Promise<ChatSessionSummary[]> {
@@ -163,6 +322,21 @@ export class ApiClient {
       `/api/chat/sessions/${encoded}/messages`,
       { signal }
     );
+  }
+
+  renameSession(sessionId: string, title: string): Promise<ChatSessionSummary> {
+    const encoded = encodeURIComponent(sessionId);
+    return this.request<ChatSessionSummary>(`/api/chat/sessions/${encoded}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ title }),
+    });
+  }
+
+  deleteSession(sessionId: string): Promise<void> {
+    const encoded = encodeURIComponent(sessionId);
+    return this.request<void>(`/api/chat/sessions/${encoded}`, {
+      method: 'DELETE',
+    });
   }
 
   uploadDocument(file: File): Promise<UploadResponse> {

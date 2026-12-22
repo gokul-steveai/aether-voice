@@ -1,6 +1,8 @@
+from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlmodel import col, select
 
+from app.core.exceptions import ValidationAppError
 from app.models.chat import ChatMessage, ChatSession
 
 
@@ -81,4 +83,28 @@ class ChatRepository:
                 session_id=session_id, role="assistant", content=assistant_content
             )
         )
+        await self._db.commit()
+
+    async def rename_session(self, session: ChatSession, title: str) -> ChatSession:
+        cleaned = title.strip()
+        stmt = select(ChatSession).where(
+            ChatSession.owner_id == session.owner_id,
+            ChatSession.title == cleaned,
+            col(ChatSession.id) != session.id,
+        )
+        duplicate = (await self._db.execute(stmt)).scalar_one_or_none()
+        if duplicate is not None:
+            raise ValidationAppError(f"Session title '{cleaned}' already exists")
+        session.title = cleaned
+        self._db.add(session)
+        await self._db.commit()
+        await self._db.refresh(session)
+        return session
+
+    async def delete_session(self, session: ChatSession) -> None:
+        if session.id is not None:
+            await self._db.execute(
+                delete(ChatMessage).where(col(ChatMessage.session_id) == session.id)
+            )
+        await self._db.delete(session)
         await self._db.commit()

@@ -75,3 +75,24 @@ def test_rag_upload_rejects_oversized_file(client, admin_headers):
     response = client.post("/api/rag/upload", files=files, headers=admin_headers)
     assert response.status_code == 413
     assert response.json()["error"]["code"] == "PAYLOAD_TOO_LARGE"
+
+
+def test_chroma_rag_filters_low_relevance_results(monkeypatch) -> None:
+    from langchain_core.documents import Document
+
+    from app.core.config import settings
+    from app.services.rag_service import ChromaRAGService
+
+    monkeypatch.setattr(settings, "RAG_MIN_RELEVANCE_SCORE", 0.25)
+
+    class _StubVectorStore:
+        def similarity_search_with_score(self, query: str, k: int = 4):
+            return [
+                (Document(page_content="close match"), 0.4),  # score 0.80
+                (Document(page_content="gibberish match"), 1.8),  # score 0.10
+            ]
+
+    svc = ChromaRAGService.__new__(ChromaRAGService)
+    monkeypatch.setattr(svc, "vector_store", _StubVectorStore(), raising=False)
+    results = svc._similarity_search_sync("query", k=4)
+    assert [doc.page_content for doc in results] == ["close match"]
