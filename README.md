@@ -227,7 +227,6 @@ uv run ruff check .
 uv run mypy app
 uv run pytest -v
 ```
-*(40 tests passing, 0 lint/type issues)*
 
 ### Frontend (`frontend/`)
 ```bash
@@ -239,7 +238,6 @@ pnpm test
 pnpm run build
 pnpm run build:widget
 ```
-*(6 test files / 17 tests passing, strict `tsc -b`, 0 lint/format issues)*
 
 ---
 
